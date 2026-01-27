@@ -1,57 +1,61 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { useSearchParams } from "next/navigation"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { OutfitCarousel } from "@/components/common/OutfitCarousel"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
-
-// Mock outfit data
-const mockOutfits: OutfitSlideProps[] = [
-    {
-        images: [
-            "https://placehold.co/400x400/4A90E2/ffffff?text=Blue+Shirt",
-            "https://placehold.co/400x400/1F2937/cbd5e1?text=Black+Jeans",
-            "https://placehold.co/400x400/059669/6ee7b7?text=Green+Jacket",
-            "https://placehold.co/400x400/6B7280/d1d5db?text=Gray+Shoes",
-        ],
-        description: "Balanced casual look with complementary colors",
-    },
-    {
-        images: [
-            "https://placehold.co/400x400/f1f5f9/94a3b8?text=White+Tee",
-            "https://placehold.co/400x400/D97706/fcd34d?text=Tan+Chinos",
-            "https://placehold.co/400x400/DC2626/fca5a5?text=Red+Sneakers",
-            "https://placehold.co/400x400/0891b2/67e8f9?text=Cyan+Cap",
-        ],
-        description: "Fresh summer outfit with bright accents",
-    },
-    {
-        images: [
-            "https://placehold.co/400x400/7c3aed/c4b5fd?text=Purple+Dress",
-            "https://placehold.co/400x400/6B7280/d1d5db?text=Gray+Coat",
-            "https://placehold.co/400x400/1e293b/cbd5e1?text=Black+Boots",
-            "https://placehold.co/400x400/EC4899/f9a8d4?text=Pink+Bag",
-        ],
-        description: "Elegant evening ensemble with statement pieces",
-    },
-]
-
-const mockQueryItem = {
-    name: "Blue T-shirt",
-    category: "Tops",
-    material: "Cotton",
-    color: "#4A90E2",
-    thumbnail: "https://placehold.co/200x200/4A90E2/ffffff?text=Blue+Shirt",
-}
+import { generateOutfits, getWardrobeItem, getImageUrl, type Outfit, type WardrobeItem } from "@/lib/api"
 
 export function OutfitsPage() {
-    const [isLoading, setIsLoading] = useState(false)
-    const [hasQueryItem, setHasQueryItem] = useState(true)
+    const searchParams = useSearchParams()
+    const itemId = searchParams.get('item')
 
-    if (!hasQueryItem) {
+    const [isLoading, setIsLoading] = useState(true)
+    const [hasError, setHasError] = useState(false)
+    const [queryItem, setQueryItem] = useState<WardrobeItem | null>(null)
+    const [outfits, setOutfits] = useState<OutfitSlideProps[]>([])
+
+    useEffect(() => {
+        if (!itemId) {
+            setIsLoading(false)
+            return
+        }
+
+        const loadOutfits = async () => {
+            try {
+                setIsLoading(true)
+                setHasError(false)
+
+                // Load the query item
+                const item = await getWardrobeItem(itemId)
+                setQueryItem(item)
+
+                // Generate outfits
+                const generatedOutfits = await generateOutfits(itemId)
+
+                // Transform to OutfitSlideProps
+                const transformedOutfits: OutfitSlideProps[] = generatedOutfits.map((outfit: Outfit) => ({
+                    images: outfit.items.map(item => getImageUrl(item.image_path)),
+                    description: outfit.description,
+                }))
+
+                setOutfits(transformedOutfits)
+            } catch (error) {
+                console.error('Failed to generate outfits:', error)
+                setHasError(true)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+
+        loadOutfits()
+    }, [itemId])
+
+    if (!itemId) {
         return (
             <div className="container py-12 px-8">
                 <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
@@ -91,6 +95,35 @@ export function OutfitsPage() {
         )
     }
 
+    if (hasError || !queryItem) {
+        return (
+            <div className="container py-12 px-8">
+                <div className="mb-8">
+                    <Link href="/wardrobe">
+                        <Button variant="ghost" className="gap-2 mb-4">
+                            <ArrowLeft className="h-4 w-4" />
+                            Back to wardrobe
+                        </Button>
+                    </Link>
+                    <h1 className="text-3xl font-heading font-bold">Outfits</h1>
+                </div>
+
+                <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
+                    <div className="mb-6 text-6xl">😕</div>
+                    <h2 className="text-2xl font-heading font-bold mb-2">
+                        Couldn't generate outfits
+                    </h2>
+                    <p className="text-muted-foreground mb-6 max-w-md">
+                        Make sure you have at least 3 items in your wardrobe to generate outfit suggestions.
+                    </p>
+                    <Link href="/wardrobe">
+                        <Button>Back to wardrobe</Button>
+                    </Link>
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="container py-12 px-8 max-w-5xl">
             <div className="mb-8">
@@ -108,25 +141,25 @@ export function OutfitsPage() {
                 <div className="flex items-center gap-4">
                     <div className="relative h-16 w-16 rounded-md overflow-hidden bg-muted flex-shrink-0">
                         <Image
-                            src={mockQueryItem.thumbnail}
-                            alt={mockQueryItem.name}
+                            src={getImageUrl(queryItem.image_path)}
+                            alt={queryItem.name}
                             fill
                             className="object-cover"
                             sizes="64px"
                         />
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-medium">{mockQueryItem.name}</h3>
+                        <h3 className="font-medium">{queryItem.name}</h3>
                         <p className="text-sm text-muted-foreground">
-                            {mockQueryItem.category} | {mockQueryItem.material} |{" "}
+                            {queryItem.category.charAt(0).toUpperCase() + queryItem.category.slice(1)} |{" "}
                             <span
                                 className="inline-flex items-center gap-1"
                             >
                                 <span
                                     className="inline-block h-3 w-3 rounded-full border"
-                                    style={{ backgroundColor: mockQueryItem.color }}
+                                    style={{ backgroundColor: queryItem.color_hex }}
                                 />
-                                {mockQueryItem.color}
+                                {queryItem.color_hex}
                             </span>
                         </p>
                     </div>
@@ -134,7 +167,7 @@ export function OutfitsPage() {
             </div>
 
             {/* Outfit carousel */}
-            <OutfitCarousel outfits={mockOutfits} />
+            <OutfitCarousel outfits={outfits} />
         </div>
     )
 }

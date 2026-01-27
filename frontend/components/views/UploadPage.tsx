@@ -1,37 +1,20 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { UploadDropzone } from "@/components/common/UploadDropzone"
 import {
     UploadQueueItem,
     UploadQueueItemProps,
 } from "@/components/common/UploadQueueItem"
-
-// Mock queue data
-const mockQueueItems: UploadQueueItemProps[] = [
-    {
-        filename: "blue-shirt.jpg",
-        thumbnail: "https://placehold.co/200x200/4A90E2/ffffff?text=Shirt",
-        status: "success",
-    },
-    {
-        filename: "white-tee.jpg",
-        thumbnail: "https://placehold.co/200x200/f1f5f9/94a3b8?text=Tee",
-        status: "processing",
-    },
-    {
-        filename: "random-photo.jpg",
-        thumbnail: "https://placehold.co/200x200/ef4444/ffffff?text=Error",
-        status: "error",
-        errorMessage: "No clothing detected",
-    },
-]
+import { uploadImage, getImageUrl } from "@/lib/api"
 
 export function UploadPage() {
-    const [queueItems, setQueueItems] = useState<UploadQueueItemProps[]>(mockQueueItems)
+    const [queueItems, setQueueItems] = useState<UploadQueueItemProps[]>([])
+    const router = useRouter()
 
-    const handleFilesSelected = (files: File[]) => {
-        // In a real app, this would upload files and add them to the queue
+    const handleFilesSelected = async (files: File[]) => {
+        // Add files to queue with processing status
         const newItems: UploadQueueItemProps[] = files.map((file) => ({
             filename: file.name,
             thumbnail: URL.createObjectURL(file),
@@ -40,37 +23,91 @@ export function UploadPage() {
 
         setQueueItems((prev) => [...newItems, ...prev])
 
-        // Simulate processing
-        setTimeout(() => {
-            setQueueItems((prev) =>
-                prev.map((item) =>
-                    newItems.some((newItem) => newItem.filename === item.filename)
-                        ? { ...item, status: "success" as const }
-                        : item
+        // Upload each file
+        for (const file of files) {
+            try {
+                const response = await uploadImage(file)
+
+                // Update status to success
+                setQueueItems((prev) =>
+                    prev.map((item) =>
+                        item.filename === file.name
+                            ? {
+                                ...item,
+                                status: "success" as const,
+                                thumbnail: getImageUrl(response.image_url),
+                            }
+                            : item
+                    )
                 )
-            )
-        }, 2000)
+            } catch (error) {
+                // Update status to error
+                const errorMessage = error instanceof Error ? error.message : "Upload failed"
+                setQueueItems((prev) =>
+                    prev.map((item) =>
+                        item.filename === file.name
+                            ? {
+                                ...item,
+                                status: "error" as const,
+                                errorMessage,
+                            }
+                            : item
+                    )
+                )
+            }
+        }
     }
 
     const handleRemove = (filename: string) => {
         setQueueItems((prev) => prev.filter((item) => item.filename !== filename))
     }
 
-    const handleRetry = (filename: string) => {
+    const handleRetry = async (filename: string) => {
+        // Find the file in the queue
+        const item = queueItems.find((item) => item.filename === filename)
+        if (!item) return
+
+        // Set to processing
         setQueueItems((prev) =>
             prev.map((item) =>
                 item.filename === filename ? { ...item, status: "processing" as const } : item
             )
         )
 
-        // Simulate retry
-        setTimeout(() => {
+        // Get the file from the thumbnail URL (this is a workaround)
+        // In a real app, you'd store the File object
+        try {
+            const response = await fetch(item.thumbnail)
+            const blob = await response.blob()
+            const file = new File([blob], filename, { type: blob.type })
+
+            const uploadResponse = await uploadImage(file)
+
             setQueueItems((prev) =>
                 prev.map((item) =>
-                    item.filename === filename ? { ...item, status: "success" as const } : item
+                    item.filename === filename
+                        ? {
+                            ...item,
+                            status: "success" as const,
+                            thumbnail: getImageUrl(uploadResponse.image_url),
+                        }
+                        : item
                 )
             )
-        }, 2000)
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : "Upload failed"
+            setQueueItems((prev) =>
+                prev.map((item) =>
+                    item.filename === filename
+                        ? {
+                            ...item,
+                            status: "error" as const,
+                            errorMessage,
+                        }
+                        : item
+                )
+            )
+        }
     }
 
     return (

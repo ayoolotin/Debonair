@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 export interface WardrobeCardProps {
+    id?: string
     imageSrc: string
     name: string
     category: string
