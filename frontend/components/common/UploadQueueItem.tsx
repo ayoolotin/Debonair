@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { X, Loader2, CheckCircle2, AlertCircle, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -43,6 +43,12 @@ export function UploadQueueItem({
     const [category, setCategory] = useState<string>(detectedCategory ?? "top")
     const [open, setOpen] = useState(false)
     const [saved, setSaved] = useState(false)
+
+    useEffect(() => {
+        if (detectedCategory) {
+            setCategory(detectedCategory)
+        }
+    }, [detectedCategory])
 
     const handleCategoryChange = (cat: string) => {
         setCategory(cat)

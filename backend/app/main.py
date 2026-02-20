@@ -8,6 +8,7 @@ from pathlib import Path
 from app.config import settings
 from app.database import init_db
 from app.routes import upload, wardrobe, outfits, feedback
+from app.services.classifier import classifier_service
 
 # Configure logging
 logging.basicConfig(
@@ -30,6 +31,9 @@ async def lifespan(app: FastAPI):
     # Ensure upload directory exists
     settings.upload_dir.mkdir(exist_ok=True)
     logger.info(f"Upload directory ready: {settings.upload_dir}")
+    
+    # Load background models
+    classifier_service.load_model()
     
     yield
     

@@ -5,6 +5,7 @@ import logging
 from app.database import get_db
 from app.schemas import UploadResponse
 from app.services.vision import vision_service
+from app.services.classifier import classifier_service
 from app.services.image_processor import (
     extract_dominant_color,
     crop_image,
@@ -54,35 +55,26 @@ async def upload_clothing_image(
         
         logger.info(f"Processing uploaded file: {file.filename}")
 
-        # --- Category resolution (filename first, YOLO second) ---------------
-        # yolov8n uses COCO classes which have no clothing labels.
-        # The filename is the most reliable signal for the MVP.
-        filename_category = vision_service.infer_category_from_filename(file.filename)
-
-        # Always run YOLO for the bounding box (even if we already know the category)
+        # --- Category resolution ---------------------------------------------
+        # Always run YOLO for the bounding box
         detection = vision_service.detect_clothing(str(temp_path))
 
         if detection:
-            bbox, yolo_category, confidence = detection
-            logger.info(f"YOLO detected class mapped to '{yolo_category}' "
-                        f"with confidence {confidence:.2f}")
-            # Prefer filename category if found; otherwise use YOLO
-            category = filename_category or yolo_category
+            bbox, _, _ = detection
         else:
             logger.warning("No YOLO detection — using fallback bbox")
             bbox = vision_service.get_fallback_bbox(str(temp_path))
-            category = filename_category or "top"   # absolute last resort
-        # ----------------------------------------------------------------------
-        
+            
+        # Crop image to detected region FIRST
         # Create item in database to get ID
         item_name = file.filename.rsplit('.', 1)[0].replace('_', ' ').replace('-', ' ').title()
         
-        # Generate final filename with item ID
+        # Generate temporary item
         temp_item = crud.create_wardrobe_item(
             db=db,
             name=item_name,
-            category=category,
-            color_hex="#000000",  # Temporary, will update after color extraction
+            category="top",  # Temporary category
+            color_hex="#000000",
             image_path="temp"
         )
         
@@ -92,6 +84,13 @@ async def upload_clothing_image(
         
         # Crop image to detected region
         crop_image(str(temp_path), bbox, str(final_path))
+        
+        # Run classification on the cropped image
+        category = classifier_service.infer_category(str(final_path))
+        logger.info(f"Final resolved category for {file.filename}: {category}")
+        # ----------------------------------------------------------------------
+        
+        temp_item.category = category
         
         # Create thumbnail
         create_thumbnail(str(final_path))
