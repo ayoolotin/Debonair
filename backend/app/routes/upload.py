@@ -53,19 +53,26 @@ async def upload_clothing_image(
         save_uploaded_file(content, str(temp_path))
         
         logger.info(f"Processing uploaded file: {file.filename}")
-        
-        # Detect clothing
+
+        # --- Category resolution (filename first, YOLO second) ---------------
+        # yolov8n uses COCO classes which have no clothing labels.
+        # The filename is the most reliable signal for the MVP.
+        filename_category = vision_service.infer_category_from_filename(file.filename)
+
+        # Always run YOLO for the bounding box (even if we already know the category)
         detection = vision_service.detect_clothing(str(temp_path))
-        
+
         if detection:
-            bbox, category, confidence = detection
-            logger.info(f"Detected {category} with confidence {confidence:.2f}")
+            bbox, yolo_category, confidence = detection
+            logger.info(f"YOLO detected class mapped to '{yolo_category}' "
+                        f"with confidence {confidence:.2f}")
+            # Prefer filename category if found; otherwise use YOLO
+            category = filename_category or yolo_category
         else:
-            # Fallback: use center crop and default category
-            logger.warning("No detection, using fallback")
+            logger.warning("No YOLO detection — using fallback bbox")
             bbox = vision_service.get_fallback_bbox(str(temp_path))
-            category = "top"  # Default category
-            confidence = 0.0
+            category = filename_category or "top"   # absolute last resort
+        # ----------------------------------------------------------------------
         
         # Create item in database to get ID
         item_name = file.filename.rsplit('.', 1)[0].replace('_', ' ').replace('-', ' ').title()

@@ -38,23 +38,26 @@ def generate_outfits(
     
     # Get all wardrobe items
     all_items = crud.get_all_wardrobe_items(db)
-    
-    if len(all_items) < 3:
+
+    # Need at least 1 OTHER item to pair with the query item
+    other_items = [i for i in all_items if i.id != request.query_item_id]
+    if len(other_items) < 1:
         raise HTTPException(
             status_code=400,
-            detail="Not enough items in wardrobe to generate outfits (minimum 3 required)"
+            detail="Add at least 1 more item to your wardrobe to generate outfits."
         )
-    
+
     logger.info(f"Generating outfits for item: {query_item.name}")
-    
-    # Generate outfits
+
+    # Generate outfits — engine always returns >= 0, never raises
     outfit_combinations = outfit_engine.generate_outfits(query_item, all_items)
-    
-    if len(outfit_combinations) < outfit_engine.min_outfits:
+
+    if not outfit_combinations:
         raise HTTPException(
             status_code=400,
-            detail=f"Could not generate enough outfits (minimum {outfit_engine.min_outfits} required). Try adding more items to your wardrobe."
+            detail="Could not generate outfits for this item. Try adding more clothing to your wardrobe."
         )
+
     
     # Create outfit responses
     outfits = []

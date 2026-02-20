@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { OutfitCarousel } from "@/components/common/OutfitCarousel"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
 import { generateOutfits, getWardrobeItem, getImageUrl, type Outfit, type WardrobeItem } from "@/lib/api"
+import { markOutfitGenerated } from "@/components/common/OnboardingWidget"
 
 export function OutfitsPage() {
     const searchParams = useSearchParams()
@@ -44,6 +45,8 @@ export function OutfitsPage() {
                 }))
 
                 setOutfits(transformedOutfits)
+                // Mark onboarding step as done
+                markOutfitGenerated()
             } catch (error) {
                 console.error('Failed to generate outfits:', error)
                 setHasError(true)

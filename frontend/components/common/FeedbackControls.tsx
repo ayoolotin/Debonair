@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ThumbsUp, ThumbsDown, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { markOutfitRated } from "@/components/common/OnboardingWidget"
 
 interface FeedbackControlsProps {
     onThumbsUp?: () => void
@@ -40,6 +41,7 @@ export function FeedbackControls({
 
     const showFeedbackConfirmation = () => {
         setShowConfirmation(true)
+        markOutfitRated()      // tick onboarding step
         setTimeout(() => setShowConfirmation(false), 2000)
     }
 

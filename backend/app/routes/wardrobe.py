@@ -43,12 +43,13 @@ def update_item(
     update_data: WardrobeItemUpdate,
     db: Session = Depends(get_db)
 ):
-    """Update a wardrobe item (rename or toggle favorite)."""
+    """Update a wardrobe item (rename, toggle favorite, or change category)."""
     item = crud.update_wardrobe_item(
         db,
         item_id,
         name=update_data.name,
-        is_favorite=update_data.is_favorite
+        is_favorite=update_data.is_favorite,
+        category=update_data.category
     )
     
     if not item:

@@ -97,41 +97,72 @@ class VisionService:
     def _map_category(self, yolo_class: str) -> Optional[str]:
         """
         Map YOLO class name to our category system.
-        
-        Args:
-            yolo_class: YOLO detected class name
-        
-        Returns:
-            Mapped category or None if not clothing
+        NOTE: yolov8n is trained on COCO which has no clothing labels,
+        so this is mostly a no-op and the filename heuristic below is
+        the primary signal used at upload time.
         """
-        # Direct mapping
         if yolo_class in CATEGORY_MAPPING:
             return CATEGORY_MAPPING[yolo_class]
-        
-        # Fuzzy matching for common variations
+
         for key, value in CATEGORY_MAPPING.items():
             if key in yolo_class or yolo_class in key:
                 return value
-        
-        # Default categories based on common YOLO classes
-        # YOLO COCO model doesn't have specific clothing classes,
-        # so we'll use a simplified approach for the MVP
+
         clothing_keywords = {
-            'top': ['shirt', 'blouse', 'sweater', 'hoodie', 'top', 't-shirt'],
-            'bottom': ['pants', 'jeans', 'trousers', 'shorts', 'skirt'],
-            'outer': ['jacket', 'coat', 'blazer', 'cardigan'],
-            'dress': ['dress', 'gown'],
-            'shoes': ['shoe', 'boot', 'sneaker', 'sandal']
+            'top':    ['shirt', 'blouse', 'sweater', 'hoodie', 'top', 't-shirt', 'tee'],
+            'bottom': ['pants', 'jeans', 'trousers', 'shorts', 'skirt', 'legging'],
+            'outer':  ['jacket', 'coat', 'blazer', 'cardigan', 'parka', 'vest'],
+            'dress':  ['dress', 'gown', 'jumpsuit', 'romper'],
+            'shoes':  ['shoe', 'boot', 'sneaker', 'sandal', 'heel', 'loafer'],
         }
-        
         for category, keywords in clothing_keywords.items():
             if any(keyword in yolo_class for keyword in keywords):
                 return category
-        
-        # If we can't map it, default to 'top' for MVP
-        # In production, you'd want to use a clothing-specific model
+
+        # COCO class → broad garment mapping (best-effort)
+        coco_to_category = {
+            'person':    None,   # skip – we want the clothing, not the person
+            'handbag':   'shoes',
+            'backpack':  'outer',
+            'suitcase':  None,
+            'umbrella':  None,
+            'tie':       'top',
+            'hat':       'top',
+            'glasses':   None,
+        }
+        if yolo_class in coco_to_category:
+            return coco_to_category[yolo_class]
+
         logger.warning(f"Could not map YOLO class '{yolo_class}', defaulting to 'top'")
         return 'top'
+
+    def infer_category_from_filename(self, filename: str) -> Optional[str]:
+        """
+        Infer clothing category from the filename.  This is the primary
+        heuristic for yolov8n (COCO-based) which has no clothing classes.
+
+        e.g. "black_jeans.jpg" → "bottom", "white_shirt.png" → "top"
+        """
+        name = filename.lower().replace('-', ' ').replace('_', ' ')
+
+        category_keywords = {
+            'top':    ['shirt', 't shirt', 'tee', 'blouse', 'top', 'sweater',
+                       'hoodie', 'sweatshirt', 'polo', 'tank', 'vest', 'crop'],
+            'bottom': ['jeans', 'pants', 'trouser', 'shorts', 'skirt', 'chinos',
+                       'legging', 'jogger', 'bottom', 'slacks', 'denim', 'cargo',
+                       'capri', 'culottes', 'palazzo', 'tracksuit', 'sweatpant'],
+            'outer':  ['jacket', 'coat', 'blazer', 'cardigan', 'parka', 'trench',
+                       'anorak', 'windbreaker', 'overcoat', 'outer'],
+            'dress':  ['dress', 'gown', 'jumpsuit', 'romper', 'maxi', 'midi', 'mini'],
+            'shoes':  ['shoes', 'boot', 'sneaker', 'sandal', 'heel', 'loafer',
+                       'trainer', 'pump', 'flat', 'mule', 'slipper', 'oxford'],
+        }
+        for category, keywords in category_keywords.items():
+            if any(kw in name for kw in keywords):
+                logger.info(f"Filename '{filename}' → category '{category}'")
+                return category
+
+        return None  # caller will use YOLO result or default
     
     def get_fallback_bbox(self, image_path: str) -> Tuple[int, int, int, int]:
         """

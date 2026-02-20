@@ -49,7 +49,8 @@ def update_wardrobe_item(
     db: Session,
     item_id: str,
     name: Optional[str] = None,
-    is_favorite: Optional[bool] = None
+    is_favorite: Optional[bool] = None,
+    category: Optional[str] = None
 ) -> Optional[WardrobeItem]:
     """Update a wardrobe item."""
     item = get_wardrobe_item(db, item_id)
@@ -60,6 +61,8 @@ def update_wardrobe_item(
         item.name = name
     if is_favorite is not None:
         item.is_favorite = is_favorite
+    if category is not None:
+        item.category = category
     
     db.commit()
     db.refresh(item)

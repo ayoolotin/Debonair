@@ -1,50 +1,134 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
+import { useRouter } from "next/navigation"
 import { Plus, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { WardrobeGrid } from "@/components/common/WardrobeGrid"
 import { WardrobeCardProps } from "@/components/common/WardrobeCard"
-import { getWardrobeItems, getImageUrl, type WardrobeItem } from "@/lib/api"
+import {
+    getWardrobeItems,
+    updateWardrobeItem,
+    deleteWardrobeItem,
+    getImageUrl,
+    type WardrobeItem,
+} from "@/lib/api"
 import Link from "next/link"
 
 export function WardrobePage() {
+    const router = useRouter()
     const [isLoading, setIsLoading] = useState(true)
     const [hasError, setHasError] = useState(false)
     const [items, setItems] = useState<WardrobeCardProps[]>([])
 
-    const loadWardrobe = async () => {
+    // ── Fetch wardrobe ────────────────────────────────────────
+    const loadWardrobe = useCallback(async () => {
         try {
             setIsLoading(true)
             setHasError(false)
             const wardrobeItems = await getWardrobeItems()
 
-            // Transform API data to component props
-            const transformedItems: WardrobeCardProps[] = wardrobeItems.map((item: WardrobeItem) => ({
-                id: item.id,
-                imageSrc: getImageUrl(item.image_path),
-                name: item.name,
-                category: item.category.charAt(0).toUpperCase() + item.category.slice(1),
-                color: item.color_hex,
-                isUnderused: item.is_underused,
-                isFavorite: item.is_favorite,
-            }))
-
-            setItems(transformedItems)
+            setItems(
+                wardrobeItems.map((item: WardrobeItem) => ({
+                    id: item.id,
+                    imageSrc: getImageUrl(item.image_path),
+                    name: item.name,
+                    category:
+                        item.category.charAt(0).toUpperCase() + item.category.slice(1),
+                    color: item.color_hex,
+                    isUnderused: item.is_underused,
+                    isFavorite: item.is_favorite,
+                }))
+            )
         } catch (error) {
-            console.error('Failed to load wardrobe:', error)
+            console.error("Failed to load wardrobe:", error)
             setHasError(true)
         } finally {
             setIsLoading(false)
         }
-    }
+    }, [])
 
     useEffect(() => {
         loadWardrobe()
-    }, [])
+    }, [loadWardrobe])
+
+    // ── Rename ────────────────────────────────────────────────
+    const handleRename = async (id: string, newName: string) => {
+        // Optimistic UI update
+        setItems((prev) =>
+            prev.map((item) => (item.id === id ? { ...item, name: newName } : item))
+        )
+        try {
+            await updateWardrobeItem(id, { name: newName })
+        } catch (err) {
+            console.error("Rename failed:", err)
+            loadWardrobe() // revert on error
+        }
+    }
+
+    // ── Delete ────────────────────────────────────────────────
+    const handleDelete = async (id: string) => {
+        // Optimistic UI update
+        setItems((prev) => prev.filter((item) => item.id !== id))
+        try {
+            await deleteWardrobeItem(id)
+        } catch (err) {
+            console.error("Delete failed:", err)
+            loadWardrobe() // revert on error
+        }
+    }
+
+    // ── Toggle favourite ──────────────────────────────────────
+    const handleToggleFavorite = async (id: string, current: boolean) => {
+        // Optimistic UI update
+        setItems((prev) =>
+            prev.map((item) =>
+                item.id === id ? { ...item, isFavorite: !current } : item
+            )
+        )
+        try {
+            await updateWardrobeItem(id, { is_favorite: !current })
+        } catch (err) {
+            console.error("Favourite toggle failed:", err)
+            loadWardrobe() // revert on error
+        }
+    }
+
+    // ── Generate outfit ───────────────────────────────────────
+    const handleGenerateOutfit = (id: string) => {
+        router.push(`/outfits?item=${id}`)
+    }
+
+    // ── Change category ───────────────────────────────────────
+    const handleChangeCategory = async (id: string, newCategory: string) => {
+        setItems((prev) =>
+            prev.map((item) =>
+                item.id === id
+                    ? { ...item, category: newCategory.charAt(0).toUpperCase() + newCategory.slice(1) }
+                    : item
+            )
+        )
+        try {
+            await updateWardrobeItem(id, { category: newCategory })
+        } catch (err) {
+            console.error("Category change failed:", err)
+            loadWardrobe()
+        }
+    }
+
+    // ── Build card props ──────────────────────────────────────
+    const itemsWithHandlers: WardrobeCardProps[] = items.map((item) => ({
+        ...item,
+        onRename: (newName: string) => handleRename(item.id!, newName),
+        onDelete: () => handleDelete(item.id!),
+        onToggleFavorite: () => handleToggleFavorite(item.id!, item.isFavorite ?? false),
+        onGenerateOutfit: () => handleGenerateOutfit(item.id!),
+        onChangeCategory: (newCat: string) => handleChangeCategory(item.id!, newCat),
+    }))
 
     const isEmpty = items.length === 0 && !isLoading
 
+    // ── Render: error ─────────────────────────────────────────
     if (hasError) {
         return (
             <div className="container py-12 px-8">
@@ -62,6 +146,7 @@ export function WardrobePage() {
         )
     }
 
+    // ── Render: empty ─────────────────────────────────────────
     if (isEmpty) {
         return (
             <div className="container py-12 px-8">
@@ -71,7 +156,8 @@ export function WardrobePage() {
                         Your wardrobe is empty
                     </h2>
                     <p className="text-muted-foreground mb-6 max-w-md">
-                        Start building your digital wardrobe by uploading photos of your clothing items.
+                        Start building your digital wardrobe by uploading photos of
+                        your clothing items.
                     </p>
                     <Link href="/upload">
                         <Button className="gap-2">
@@ -84,6 +170,7 @@ export function WardrobePage() {
         )
     }
 
+    // ── Render: populated ─────────────────────────────────────
     return (
         <div className="container py-12 px-8">
             <div className="flex items-center justify-between mb-8">
@@ -101,7 +188,7 @@ export function WardrobePage() {
                 </Link>
             </div>
 
-            <WardrobeGrid items={items} isLoading={isLoading} />
+            <WardrobeGrid items={itemsWithHandlers} isLoading={isLoading} />
         </div>
     )
 }

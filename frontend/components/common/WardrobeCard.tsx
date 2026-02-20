@@ -1,12 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { Edit, Trash2, Settings, Star } from "lucide-react"
+import { Edit2, Trash2, Star, Sparkles, ChevronDown } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+
+const CATEGORIES = ["top", "bottom", "outer", "dress", "shoes"] as const
+type Category = typeof CATEGORIES[number]
+
+const CATEGORY_LABELS: Record<Category, string> = {
+    top: "Top",
+    bottom: "Bottom",
+    outer: "Outerwear",
+    dress: "Dress",
+    shoes: "Shoes",
+}
 
 export interface WardrobeCardProps {
     id?: string
@@ -16,10 +27,11 @@ export interface WardrobeCardProps {
     color: string
     isUnderused?: boolean
     isFavorite?: boolean
-    onRename?: () => void
-    onEdit?: () => void
+    onRename?: (newName: string) => void
     onDelete?: () => void
     onToggleFavorite?: () => void
+    onGenerateOutfit?: () => void
+    onChangeCategory?: (newCategory: string) => void
 }
 
 export function WardrobeCard({
@@ -30,18 +42,62 @@ export function WardrobeCard({
     isUnderused = false,
     isFavorite = false,
     onRename,
-    onEdit,
     onDelete,
     onToggleFavorite,
+    onGenerateOutfit,
+    onChangeCategory,
 }: WardrobeCardProps) {
     const [isHovered, setIsHovered] = useState(false)
 
+    // ── Rename ─────────────────────────────────────────────────
+    const [isRenaming, setIsRenaming] = useState(false)
+    const [renameValue, setRenameValue] = useState(name)
+    const renameInputRef = useRef<HTMLInputElement>(null)
+
+    useEffect(() => {
+        if (isRenaming) renameInputRef.current?.focus()
+    }, [isRenaming])
+
+    const commitRename = () => {
+        const trimmed = renameValue.trim()
+        if (trimmed && trimmed !== name) onRename?.(trimmed)
+        setIsRenaming(false)
+    }
+    const cancelRename = () => {
+        setRenameValue(name)
+        setIsRenaming(false)
+    }
+
+    // ── Delete confirm ─────────────────────────────────────────
+    const [confirmingDelete, setConfirmingDelete] = useState(false)
+
+    // ── Category picker ────────────────────────────────────────
+    const [showCategoryPicker, setShowCategoryPicker] = useState(false)
+    const pickerRef = useRef<HTMLDivElement>(null)
+
+    // Close picker on outside click
+    useEffect(() => {
+        const handler = (e: MouseEvent) => {
+            if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+                setShowCategoryPicker(false)
+            }
+        }
+        if (showCategoryPicker) document.addEventListener("mousedown", handler)
+        return () => document.removeEventListener("mousedown", handler)
+    }, [showCategoryPicker])
+
+    const displayCategory = CATEGORY_LABELS[category.toLowerCase() as Category] ?? category
+
     return (
         <Card
-            className={cn("card-hover overflow-hidden group", isHovered && "shadow-lg")}
+            className={cn("card-hover overflow-hidden group relative", isHovered && !isRenaming && "shadow-lg")}
             onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
+            onMouseLeave={() => {
+                setIsHovered(false)
+                if (confirmingDelete) setConfirmingDelete(false)
+            }}
         >
+            {/* ── Image area ──────────────────────────────────── */}
             <div className="relative aspect-[3/4] bg-muted overflow-hidden">
                 <Image
                     src={imageSrc}
@@ -51,67 +107,166 @@ export function WardrobeCard({
                     sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
                 />
 
-                {/* Hover overlay with actions */}
+                {/* Hover overlay */}
                 <div
                     className={cn(
-                        "absolute inset-0 bg-black/40 flex items-center justify-center gap-2 transition-opacity duration-200",
+                        "absolute inset-0 bg-black/45 flex flex-col items-center justify-center gap-2 transition-opacity duration-200 px-3",
                         isHovered ? "opacity-100" : "opacity-0"
                     )}
                 >
-                    <Button
-                        size="icon"
-                        variant="secondary"
-                        className="h-8 w-8 rounded-full"
-                        onClick={onRename}
-                    >
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Rename</span>
-                    </Button>
-                    <Button
-                        size="icon"
-                        variant="secondary"
-                        className="h-8 w-8 rounded-full"
-                        onClick={onEdit}
-                    >
-                        <Settings className="h-4 w-4" />
-                        <span className="sr-only">Edit</span>
-                    </Button>
-                    <Button
-                        size="icon"
-                        variant="secondary"
-                        className="h-8 w-8 rounded-full"
-                        onClick={onDelete}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Delete</span>
-                    </Button>
-                    <Button
-                        size="icon"
-                        variant={isFavorite ? "default" : "secondary"}
-                        className="h-8 w-8 rounded-full"
-                        onClick={onToggleFavorite}
-                    >
-                        <Star className={cn("h-4 w-4", isFavorite && "fill-current")} />
-                        <span className="sr-only">Favorite</span>
-                    </Button>
+                    {confirmingDelete ? (
+                        <div className="flex flex-col items-center gap-2 text-center">
+                            <p className="text-white text-xs font-medium">Delete this item?</p>
+                            <div className="flex gap-2">
+                                <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    className="h-7 text-xs"
+                                    onClick={(e) => { e.stopPropagation(); onDelete?.(); setConfirmingDelete(false) }}
+                                >
+                                    Delete
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    className="h-7 text-xs"
+                                    onClick={(e) => { e.stopPropagation(); setConfirmingDelete(false) }}
+                                >
+                                    Cancel
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            {/* Rename */}
+                            <Button
+                                size="icon" variant="secondary"
+                                className="h-8 w-8 rounded-full"
+                                title="Rename"
+                                onClick={(e) => { e.stopPropagation(); setRenameValue(name); setIsRenaming(true) }}
+                            >
+                                <Edit2 className="h-4 w-4" />
+                                <span className="sr-only">Rename</span>
+                            </Button>
+
+                            {/* Generate outfit */}
+                            <Button
+                                size="icon" variant="secondary"
+                                className="h-8 w-8 rounded-full"
+                                title="Generate outfit"
+                                onClick={(e) => { e.stopPropagation(); onGenerateOutfit?.() }}
+                            >
+                                <Sparkles className="h-4 w-4" />
+                                <span className="sr-only">Generate outfit</span>
+                            </Button>
+
+                            {/* Delete */}
+                            <Button
+                                size="icon" variant="secondary"
+                                className="h-8 w-8 rounded-full hover:bg-destructive hover:text-white"
+                                title="Delete"
+                                onClick={(e) => { e.stopPropagation(); setConfirmingDelete(true) }}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                                <span className="sr-only">Delete</span>
+                            </Button>
+
+                            {/* Favourite */}
+                            <Button
+                                size="icon"
+                                variant={isFavorite ? "default" : "secondary"}
+                                className={cn(
+                                    "h-8 w-8 rounded-full",
+                                    isFavorite && "bg-amber-400 hover:bg-amber-500 text-white border-0"
+                                )}
+                                title={isFavorite ? "Unfavourite" : "Favourite"}
+                                onClick={(e) => { e.stopPropagation(); onToggleFavorite?.() }}
+                            >
+                                <Star className={cn("h-4 w-4", isFavorite && "fill-current")} />
+                                <span className="sr-only">Favourite</span>
+                            </Button>
+                        </div>
+                    )}
                 </div>
 
                 {/* Badges */}
                 {isUnderused && (
                     <div className="absolute top-2 right-2">
-                        <Badge variant="amber" className="text-xs">
-                            Under-used
-                        </Badge>
+                        <Badge variant="amber" className="text-xs">Under-used</Badge>
+                    </div>
+                )}
+                {isFavorite && (
+                    <div className="absolute top-2 left-2">
+                        <Star className="h-4 w-4 fill-amber-400 text-amber-400 drop-shadow" />
                     </div>
                 )}
             </div>
 
+            {/* ── Card footer ─────────────────────────────────── */}
             <CardContent className="p-4 space-y-2">
-                <h3 className="font-medium text-sm truncate">{name}</h3>
+                {/* Name — inline rename */}
+                {isRenaming ? (
+                    <input
+                        ref={renameInputRef}
+                        value={renameValue}
+                        onChange={(e) => setRenameValue(e.target.value)}
+                        onBlur={commitRename}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") commitRename()
+                            if (e.key === "Escape") cancelRename()
+                        }}
+                        className="w-full text-sm font-medium border rounded px-2 py-0.5 focus:outline-none focus:ring-2 focus:ring-primary"
+                        onClick={(e) => e.stopPropagation()}
+                    />
+                ) : (
+                    <h3
+                        className="font-medium text-sm truncate cursor-text"
+                        title="Double-click to rename"
+                        onDoubleClick={() => { setRenameValue(name); setIsRenaming(true) }}
+                    >
+                        {name}
+                    </h3>
+                )}
+
                 <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="outline" className="text-xs">
-                        {category}
-                    </Badge>
+                    {/* Category badge — click to change */}
+                    <div className="relative" ref={pickerRef}>
+                        <button
+                            className="flex items-center gap-0.5 focus:outline-none"
+                            title="Click to change category"
+                            onClick={() => setShowCategoryPicker((v) => !v)}
+                        >
+                            <Badge
+                                variant="outline"
+                                className="text-xs cursor-pointer hover:border-primary hover:text-primary transition-colors gap-0.5"
+                            >
+                                {displayCategory}
+                                <ChevronDown className="h-3 w-3 opacity-50" />
+                            </Badge>
+                        </button>
+
+                        {showCategoryPicker && (
+                            <div className="absolute bottom-full mb-1 left-0 z-50 bg-white border rounded-lg shadow-lg py-1 min-w-[120px]">
+                                {CATEGORIES.map((cat) => (
+                                    <button
+                                        key={cat}
+                                        className={cn(
+                                            "w-full text-left px-3 py-1.5 text-xs hover:bg-muted transition-colors",
+                                            cat === category.toLowerCase() && "font-semibold text-primary"
+                                        )}
+                                        onClick={() => {
+                                            setShowCategoryPicker(false)
+                                            if (cat !== category.toLowerCase()) onChangeCategory?.(cat)
+                                        }}
+                                    >
+                                        {CATEGORY_LABELS[cat]}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Colour swatch */}
                     <div className="flex items-center gap-1.5">
                         <div
                             className="h-3 w-3 rounded-full border border-border"

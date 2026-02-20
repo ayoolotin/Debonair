@@ -17,10 +17,13 @@ class WardrobeItemCreate(WardrobeItemBase):
     image_path: str
 
 
+VALID_CATEGORIES = {"top", "bottom", "outer", "dress", "shoes"}
+
 class WardrobeItemUpdate(BaseModel):
     """Schema for updating a wardrobe item."""
     name: Optional[str] = None
     is_favorite: Optional[bool] = None
+    category: Optional[str] = None
 
 
 class WardrobeItemResponse(WardrobeItemBase):

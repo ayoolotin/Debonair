@@ -90,7 +90,7 @@ export async function getWardrobeItem(id: string): Promise<WardrobeItem> {
  */
 export async function updateWardrobeItem(
     id: string,
-    data: { name?: string; is_favorite?: boolean }
+    data: { name?: string; is_favorite?: boolean; category?: string }
 ): Promise<WardrobeItem> {
     const response = await fetch(`${API_BASE_URL}/wardrobe/${id}`, {
         method: 'PATCH',
