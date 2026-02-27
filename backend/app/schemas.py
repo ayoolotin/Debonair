@@ -26,6 +26,8 @@ class WardrobeItemUpdate(BaseModel):
     is_underused: Optional[bool] = None
     category: Optional[str] = None
     sub_category: Optional[str] = None
+    secondary_color_hex: Optional[str] = None
+    tertiary_color_hex: Optional[str] = None
 
 
 class WardrobeItemResponse(WardrobeItemBase):
@@ -33,6 +35,8 @@ class WardrobeItemResponse(WardrobeItemBase):
     id: str
     image_path: str
     sub_category: Optional[str] = None
+    secondary_color_hex: Optional[str] = None
+    tertiary_color_hex: Optional[str] = None
     is_underused: bool
     is_favorite: bool
     created_at: datetime
@@ -50,6 +54,8 @@ class UploadResponse(BaseModel):
     category: str
     sub_category: Optional[str] = None
     color: str
+    secondary_color_hex: Optional[str] = None
+    tertiary_color_hex: Optional[str] = None
     name: str
     image_url: str
 

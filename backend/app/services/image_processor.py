@@ -2,20 +2,20 @@ from PIL import Image
 import numpy as np
 from sklearn.cluster import KMeans
 from pathlib import Path
-from typing import Tuple, Optional
+from typing import Tuple, Optional, List
 from app.utils import rgb_to_hex
 
 
-def extract_dominant_color(image_path: str, k: int = 3) -> str:
+def extract_dominant_colors(image_path: str, k: int = 3) -> List[str]:
     """
-    Extract the dominant color from an image using K-means clustering.
+    Extract the top dominant colors from an image using K-means clustering.
     
     Args:
         image_path: Path to the image file
         k: Number of clusters for K-means (default: 3)
     
     Returns:
-        Hex color string of the dominant color
+        List of hex color strings, ordered by dominance (largest cluster first)
     """
     # Load image
     img = Image.open(image_path)
@@ -39,13 +39,15 @@ def extract_dominant_color(image_path: str, k: int = 3) -> str:
     labels = kmeans.labels_
     counts = np.bincount(labels)
     
-    # Get the most dominant color (largest cluster)
-    dominant_color_idx = np.argmax(counts)
-    dominant_color = colors[dominant_color_idx]
+    # Sort clusters by size in descending order
+    sorted_indices = np.argsort(counts)[::-1]
     
-    # Convert to RGB tuple and then to hex
-    rgb = tuple(int(c) for c in dominant_color)
-    return rgb_to_hex(rgb)
+    dominant_colors = []
+    for idx in sorted_indices:
+        rgb = tuple(int(c) for c in colors[idx])
+        dominant_colors.append(rgb_to_hex(rgb))
+        
+    return dominant_colors
 
 
 def crop_image(

@@ -10,6 +10,8 @@ export interface WardrobeItem {
     category: string;
     sub_category?: string;
     color_hex: string;
+    secondary_color_hex?: string;
+    tertiary_color_hex?: string;
     image_path: string;
     is_underused: boolean;
     is_favorite: boolean;

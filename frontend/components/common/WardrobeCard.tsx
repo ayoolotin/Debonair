@@ -26,6 +26,8 @@ export interface WardrobeCardProps {
     category: string
     subCategory?: string
     color: string
+    secondaryColor?: string
+    tertiaryColor?: string
     isUnderused?: boolean
     isFavorite?: boolean
     onRename?: (newName: string) => void
@@ -42,6 +44,8 @@ export function WardrobeCard({
     category,
     subCategory,
     color,
+    secondaryColor,
+    tertiaryColor,
     isUnderused = false,
     isFavorite = false,
     onRename,
@@ -295,13 +299,29 @@ export function WardrobeCard({
                         </Badge>
                     )}
 
-                    {/* Colour swatch */}
-                    <div className="flex items-center gap-1.5">
-                        <div
-                            className="h-3 w-3 rounded-full border border-border"
-                            style={{ backgroundColor: color }}
-                        />
-                        <span className="text-xs text-muted-foreground">{color}</span>
+                    {/* Colour swatches */}
+                    <div className="flex items-center gap-1.5 ml-auto">
+                        <div className="flex -space-x-1">
+                            <div
+                                className="h-3.5 w-3.5 rounded-full border border-border z-30"
+                                style={{ backgroundColor: color }}
+                                title="Primary color"
+                            />
+                            {secondaryColor && (
+                                <div
+                                    className="h-3.5 w-3.5 rounded-full border border-border z-20"
+                                    style={{ backgroundColor: secondaryColor }}
+                                    title="Secondary color"
+                                />
+                            )}
+                            {tertiaryColor && (
+                                <div
+                                    className="h-3.5 w-3.5 rounded-full border border-border z-10"
+                                    style={{ backgroundColor: tertiaryColor }}
+                                    title="Tertiary color"
+                                />
+                            )}
+                        </div>
                     </div>
                 </div>
             </CardContent>

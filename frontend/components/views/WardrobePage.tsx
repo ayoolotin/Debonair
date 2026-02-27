@@ -37,6 +37,8 @@ export function WardrobePage() {
                         item.category.charAt(0).toUpperCase() + item.category.slice(1),
                     subCategory: item.sub_category ?? undefined,
                     color: item.color_hex,
+                    secondaryColor: item.secondary_color_hex ?? undefined,
+                    tertiaryColor: item.tertiary_color_hex ?? undefined,
                     isUnderused: item.is_underused,
                     isFavorite: item.is_favorite,
                 }))

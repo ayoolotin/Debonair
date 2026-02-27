@@ -12,7 +12,9 @@ def create_wardrobe_item(
     category: str,
     color_hex: str,
     image_path: str,
-    sub_category: Optional[str] = None
+    sub_category: Optional[str] = None,
+    secondary_color_hex: Optional[str] = None,
+    tertiary_color_hex: Optional[str] = None
 ) -> WardrobeItem:
     """Create a new wardrobe item."""
     item = WardrobeItem(
@@ -20,6 +22,8 @@ def create_wardrobe_item(
         category=category,
         sub_category=sub_category,
         color_hex=color_hex,
+        secondary_color_hex=secondary_color_hex,
+        tertiary_color_hex=tertiary_color_hex,
         image_path=image_path
     )
     db.add(item)
@@ -54,7 +58,9 @@ def update_wardrobe_item(
     is_favorite: Optional[bool] = None,
     is_underused: Optional[bool] = None,
     category: Optional[str] = None,
-    sub_category: Optional[str] = None
+    sub_category: Optional[str] = None,
+    secondary_color_hex: Optional[str] = None,
+    tertiary_color_hex: Optional[str] = None
 ) -> Optional[WardrobeItem]:
     """Update a wardrobe item."""
     item = get_wardrobe_item(db, item_id)
@@ -71,6 +77,10 @@ def update_wardrobe_item(
         item.category = category
     if sub_category is not None:
         item.sub_category = sub_category
+    if secondary_color_hex is not None:
+        item.secondary_color_hex = secondary_color_hex
+    if tertiary_color_hex is not None:
+        item.tertiary_color_hex = tertiary_color_hex
     
     db.commit()
     db.refresh(item)

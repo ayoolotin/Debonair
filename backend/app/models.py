@@ -31,6 +31,8 @@ class WardrobeItem(Base):
     category = Column(String, nullable=False)  # top, bottom, outer, shoes, dress
     sub_category = Column(String, nullable=True)  # e.g., t-shirt, jeans, trainers
     color_hex = Column(String, nullable=False)  # e.g., "#4A90E2"
+    secondary_color_hex = Column(String, nullable=True)
+    tertiary_color_hex = Column(String, nullable=True)
     image_path = Column(String, nullable=False)
     is_underused = Column(Boolean, default=False)
     is_favorite = Column(Boolean, default=False)

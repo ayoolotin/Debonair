@@ -31,6 +31,20 @@ def run_migrations():
             conn.execute(text(
                 "ALTER TABLE wardrobe_items ADD COLUMN sub_category TEXT"
             ))
+            
+        # Add secondary_color_hex 
+        if not _column_exists(conn, "wardrobe_items", "secondary_color_hex"):
+            logger.info("Migration: adding 'secondary_color_hex' column to wardrobe_items")
+            conn.execute(text(
+                "ALTER TABLE wardrobe_items ADD COLUMN secondary_color_hex TEXT"
+            ))
+            
+        # Add tertiary_color_hex
+        if not _column_exists(conn, "wardrobe_items", "tertiary_color_hex"):
+            logger.info("Migration: adding 'tertiary_color_hex' column to wardrobe_items")
+            conn.execute(text(
+                "ALTER TABLE wardrobe_items ADD COLUMN tertiary_color_hex TEXT"
+            ))
 
 
 def init_db():

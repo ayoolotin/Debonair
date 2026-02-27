@@ -7,7 +7,7 @@ from app.schemas import UploadResponse
 from app.services.vision import vision_service
 from app.services.classifier import classifier_service
 from app.services.image_processor import (
-    extract_dominant_color,
+    extract_dominant_colors,
     crop_image,
     save_uploaded_file,
     create_thumbnail
@@ -89,11 +89,15 @@ async def upload_clothing_image(
         category, sub_category = classifier_service.infer_category(str(final_path))
         logger.info(f"Classified {file.filename}: category='{category}', sub_category='{sub_category}'")
         
-        # Extract dominant color
-        color_hex = extract_dominant_color(str(final_path), k=settings.kmeans_clusters)
+        # Extract dominant colors (returns a sorted list of up to 3 hex codes)
+        dominant_colors = extract_dominant_colors(str(final_path), k=settings.kmeans_clusters)
         
-        # Generate descriptive name (e.g. "Black Zip-Up Hoodie")
-        item_name = classifier_service.generate_item_name(str(final_path), sub_category, color_hex)
+        primary_color_hex = dominant_colors[0] if len(dominant_colors) > 0 else "#000000"
+        secondary_color_hex = dominant_colors[1] if len(dominant_colors) > 1 else None
+        tertiary_color_hex = dominant_colors[2] if len(dominant_colors) > 2 else None
+        
+        # Generate descriptive name (e.g. "Black Zip-Up Hoodie") using the primary color
+        item_name = classifier_service.generate_item_name(str(final_path), sub_category, primary_color_hex)
         logger.info(f"Generated descriptive name: '{item_name}'")
         # ----------------------------------------------------------------------
         
@@ -103,7 +107,9 @@ async def upload_clothing_image(
         temp_item.name = item_name
         temp_item.category = category
         temp_item.sub_category = sub_category
-        temp_item.color_hex = color_hex
+        temp_item.color_hex = primary_color_hex
+        temp_item.secondary_color_hex = secondary_color_hex
+        temp_item.tertiary_color_hex = tertiary_color_hex
         temp_item.image_path = final_filename
         db.commit()
         db.refresh(temp_item)
@@ -118,7 +124,9 @@ async def upload_clothing_image(
             status="processed",
             category=category,
             sub_category=sub_category,
-            color=color_hex,
+            color=primary_color_hex,
+            secondary_color_hex=secondary_color_hex,
+            tertiary_color_hex=tertiary_color_hex,
             name=item_name,
             image_url=f"/uploads/{final_filename}"
         )
