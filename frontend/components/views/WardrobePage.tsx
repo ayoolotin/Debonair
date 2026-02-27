@@ -35,6 +35,7 @@ export function WardrobePage() {
                     name: item.name,
                     category:
                         item.category.charAt(0).toUpperCase() + item.category.slice(1),
+                    subCategory: item.sub_category ?? undefined,
                     color: item.color_hex,
                     isUnderused: item.is_underused,
                     isFavorite: item.is_favorite,

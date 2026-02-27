@@ -23,13 +23,16 @@ class WardrobeItemUpdate(BaseModel):
     """Schema for updating a wardrobe item."""
     name: Optional[str] = None
     is_favorite: Optional[bool] = None
+    is_underused: Optional[bool] = None
     category: Optional[str] = None
+    sub_category: Optional[str] = None
 
 
 class WardrobeItemResponse(WardrobeItemBase):
     """Schema for wardrobe item response."""
     id: str
     image_path: str
+    sub_category: Optional[str] = None
     is_underused: bool
     is_favorite: bool
     created_at: datetime
@@ -45,6 +48,7 @@ class UploadResponse(BaseModel):
     item_id: str
     status: str
     category: str
+    sub_category: Optional[str] = None
     color: str
     name: str
     image_url: str

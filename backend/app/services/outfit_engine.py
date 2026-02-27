@@ -253,32 +253,131 @@ class OutfitEngine:
         
         return total_distance / pair_count if pair_count > 0 else 0.0
     
+    # Map hex colours to approximate readable colour names
+    _COLOUR_NAMES = [
+        ((0,   0,   0),   "black"),
+        ((255, 255, 255),  "white"),
+        ((128, 128, 128),  "grey"),
+        ((192, 192, 192),  "light grey"),
+        ((64,  64,  64),   "dark grey"),
+        ((139, 0,   0),    "dark red"),
+        ((255, 0,   0),    "red"),
+        ((255, 99,  71),   "tomato red"),
+        ((255, 165, 0),    "orange"),
+        ((255, 215, 0),    "gold"),
+        ((255, 255, 0),    "yellow"),
+        ((154, 205, 50),   "yellow-green"),
+        ((0,   128, 0),    "green"),
+        ((0,   255, 0),    "bright green"),
+        ((0,   128, 128),  "teal"),
+        ((0,   0,   128),  "navy"),
+        ((0,   0,   255),  "blue"),
+        ((100, 149, 237),  "cornflower blue"),
+        ((135, 206, 235),  "sky blue"),
+        ((75,  0,   130),  "indigo"),
+        ((128, 0,   128),  "purple"),
+        ((255, 20,  147),  "deep pink"),
+        ((255, 182, 193),  "light pink"),
+        ((210, 180, 140),  "tan"),
+        ((139, 69,  19),   "brown"),
+        ((245, 245, 220),  "beige"),
+        ((255, 228, 196),  "bisque"),
+        ((64,  224, 208),  "turquoise"),
+        ((0,   206, 209),  "dark turquoise"),
+        ((176, 196, 222),  "steel blue"),
+        ((112, 128, 144),  "slate grey"),
+    ]
+
+    _CATEGORY_LABELS = {
+        "top":    "top",
+        "bottom": "bottom",
+        "outer":  "jacket",
+        "shoes":  "shoes",
+        "dress":  "dress",
+    }
+
+    def _hex_to_rgb(self, hex_colour: str) -> tuple:
+        """Convert a hex colour string to an (R, G, B) tuple."""
+        hex_colour = hex_colour.lstrip("#")
+        if len(hex_colour) == 3:
+            hex_colour = "".join(c * 2 for c in hex_colour)
+        try:
+            return tuple(int(hex_colour[i:i+2], 16) for i in (0, 2, 4))
+        except (ValueError, IndexError):
+            return (128, 128, 128)
+
+    def _closest_colour_name(self, hex_colour: str) -> str:
+        """Return the human-readable name of the closest known colour."""
+        r, g, b = self._hex_to_rgb(hex_colour)
+        best_name = "coloured"
+        best_dist = float("inf")
+        for (cr, cg, cb), name in self._COLOUR_NAMES:
+            dist = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2
+            if dist < best_dist:
+                best_dist = dist
+                best_name = name
+        return best_name
+
     def generate_outfit_description(
         self,
         outfit_items: List[WardrobeItem],
         rule_tags: List[str]
     ) -> str:
-        """Generate a human-readable description for an outfit."""
-        descriptions = []
-        
-        if "harmonious" in rule_tags:
-            descriptions.append("Balanced color palette")
-        elif "contrasting" in rule_tags:
-            descriptions.append("Bold contrasting colors")
-        
-        if "layered" in rule_tags:
-            descriptions.append("with layering")
-        
-        if "complete" in rule_tags:
-            descriptions.append("complete outfit")
+        """Generate a detailed, human-readable description for an outfit."""
+
+        # ── Build per-item phrases ────────────────────────────────
+        item_phrases = []
+        for item in outfit_items:
+            colour = self._closest_colour_name(item.color_hex)
+            # Prefer the specific sub-category (e.g. "t-shirt") over the
+            # generic category label (e.g. "top")
+            if getattr(item, "sub_category", None):
+                type_label = item.sub_category
+            else:
+                type_label = self._CATEGORY_LABELS.get(item.category.lower(), item.category.lower())
+            # e.g. "a navy t-shirt ('Linen Shirt')"
+            item_phrases.append(f"a {colour} {type_label} ('{item.name}')")
+
+        # ── Build the item list sentence ───────────────────────────
+        if len(item_phrases) == 1:
+            item_sentence = item_phrases[0]
+        elif len(item_phrases) == 2:
+            item_sentence = f"{item_phrases[0]} paired with {item_phrases[1]}"
         else:
-            descriptions.append("casual look")
-        
-        # Combine descriptions
-        if len(descriptions) > 0:
-            return " ".join(descriptions).capitalize()
-        
-        return "Stylish combination"
+            item_sentence = (
+                ", ".join(item_phrases[:-1])
+                + f", and {item_phrases[-1]}"
+            )
+
+        # ── Colour-harmony clause ─────────────────────────────────
+        if "harmonious" in rule_tags:
+            harmony_clause = "The colours blend harmoniously for a cohesive look."
+        elif "contrasting" in rule_tags:
+            harmony_clause = "The colours create a bold, eye-catching contrast."
+        else:
+            harmony_clause = ""
+
+        # ── Style / structure vibe ─────────────────────────────────
+        vibe_parts = []
+        if "layered" in rule_tags:
+            vibe_parts.append("layered")
+        if "complete" in rule_tags:
+            vibe_parts.append("complete")
+        if "relaxed" in rule_tags:
+            vibe_parts.append("relaxed")
+
+        if vibe_parts:
+            vibe_clause = f"A {', '.join(vibe_parts)} outfit."
+        else:
+            vibe_clause = "A stylish combination."
+
+        # ── Assemble final description ─────────────────────────────
+        parts = [f"This outfit features {item_sentence}."]
+        if harmony_clause:
+            parts.append(harmony_clause)
+        parts.append(vibe_clause)
+
+        return " ".join(parts)
 
 
 # Global outfit engine instance

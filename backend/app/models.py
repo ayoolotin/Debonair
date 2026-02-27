@@ -29,6 +29,7 @@ class WardrobeItem(Base):
     id = Column(String, primary_key=True, default=generate_uuid)
     name = Column(String, nullable=False)
     category = Column(String, nullable=False)  # top, bottom, outer, shoes, dress
+    sub_category = Column(String, nullable=True)  # e.g., t-shirt, jeans, trainers
     color_hex = Column(String, nullable=False)  # e.g., "#4A90E2"
     image_path = Column(String, nullable=False)
     is_underused = Column(Boolean, default=False)

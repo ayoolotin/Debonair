@@ -85,20 +85,24 @@ async def upload_clothing_image(
         # Crop image to detected region
         crop_image(str(temp_path), bbox, str(final_path))
         
-        # Run classification on the cropped image
-        category = classifier_service.infer_category(str(final_path))
-        logger.info(f"Final resolved category for {file.filename}: {category}")
-        # ----------------------------------------------------------------------
-        
-        temp_item.category = category
-        
-        # Create thumbnail
-        create_thumbnail(str(final_path))
+        # Run classification on the cropped image — returns (category, sub_category)
+        category, sub_category = classifier_service.infer_category(str(final_path))
+        logger.info(f"Classified {file.filename}: category='{category}', sub_category='{sub_category}'")
         
         # Extract dominant color
         color_hex = extract_dominant_color(str(final_path), k=settings.kmeans_clusters)
         
-        # Update item with final data
+        # Generate descriptive name (e.g. "Black Zip-Up Hoodie")
+        item_name = classifier_service.generate_item_name(str(final_path), sub_category, color_hex)
+        logger.info(f"Generated descriptive name: '{item_name}'")
+        # ----------------------------------------------------------------------
+        
+        # Create thumbnail
+        create_thumbnail(str(final_path))
+        
+        temp_item.name = item_name
+        temp_item.category = category
+        temp_item.sub_category = sub_category
         temp_item.color_hex = color_hex
         temp_item.image_path = final_filename
         db.commit()
@@ -113,6 +117,7 @@ async def upload_clothing_image(
             item_id=temp_item.id,
             status="processed",
             category=category,
+            sub_category=sub_category,
             color=color_hex,
             name=item_name,
             image_url=f"/uploads/{final_filename}"

@@ -1,8 +1,10 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, Session
 from app.models import Base
 from app.config import settings
+import logging
 
+logger = logging.getLogger(__name__)
 
 # Create database engine
 engine = create_engine(
@@ -14,9 +16,27 @@ engine = create_engine(
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
+def _column_exists(conn, table: str, column: str) -> bool:
+    """Return True if `column` already exists in `table` (SQLite-safe)."""
+    result = conn.execute(text(f"PRAGMA table_info({table})"))
+    return any(row[1] == column for row in result)
+
+
+def run_migrations():
+    """Apply any schema migrations that are not handled by create_all."""
+    with engine.begin() as conn:
+        # Add sub_category column to wardrobe_items if it's missing
+        if not _column_exists(conn, "wardrobe_items", "sub_category"):
+            logger.info("Migration: adding 'sub_category' column to wardrobe_items")
+            conn.execute(text(
+                "ALTER TABLE wardrobe_items ADD COLUMN sub_category TEXT"
+            ))
+
+
 def init_db():
-    """Initialize the database by creating all tables."""
+    """Initialize the database by creating all tables, then run migrations."""
     Base.metadata.create_all(bind=engine)
+    run_migrations()
 
 
 def get_db():
@@ -26,3 +46,4 @@ def get_db():
         yield db
     finally:
         db.close()
+

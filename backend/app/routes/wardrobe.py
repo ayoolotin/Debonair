@@ -49,7 +49,9 @@ def update_item(
         item_id,
         name=update_data.name,
         is_favorite=update_data.is_favorite,
-        category=update_data.category
+        is_underused=update_data.is_underused,
+        category=update_data.category,
+        sub_category=update_data.sub_category
     )
     
     if not item:

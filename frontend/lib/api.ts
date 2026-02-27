@@ -8,6 +8,7 @@ export interface WardrobeItem {
     id: string;
     name: string;
     category: string;
+    sub_category?: string;
     color_hex: string;
     image_path: string;
     is_underused: boolean;

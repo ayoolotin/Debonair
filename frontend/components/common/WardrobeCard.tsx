@@ -24,6 +24,7 @@ export interface WardrobeCardProps {
     imageSrc: string
     name: string
     category: string
+    subCategory?: string
     color: string
     isUnderused?: boolean
     isFavorite?: boolean
@@ -39,6 +40,7 @@ export function WardrobeCard({
     imageSrc,
     name,
     category,
+    subCategory,
     color,
     isUnderused = false,
     isFavorite = false,
@@ -282,6 +284,16 @@ export function WardrobeCard({
                             </div>
                         )}
                     </div>
+
+                    {/* Sub-category pill */}
+                    {subCategory && (
+                        <Badge
+                            variant="secondary"
+                            className="text-xs capitalize"
+                        >
+                            {subCategory}
+                        </Badge>
+                    )}
 
                     {/* Colour swatch */}
                     <div className="flex items-center gap-1.5">

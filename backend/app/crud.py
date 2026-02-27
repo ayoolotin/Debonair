@@ -11,12 +11,14 @@ def create_wardrobe_item(
     name: str,
     category: str,
     color_hex: str,
-    image_path: str
+    image_path: str,
+    sub_category: Optional[str] = None
 ) -> WardrobeItem:
     """Create a new wardrobe item."""
     item = WardrobeItem(
         name=name,
         category=category,
+        sub_category=sub_category,
         color_hex=color_hex,
         image_path=image_path
     )
@@ -50,19 +52,25 @@ def update_wardrobe_item(
     item_id: str,
     name: Optional[str] = None,
     is_favorite: Optional[bool] = None,
-    category: Optional[str] = None
+    is_underused: Optional[bool] = None,
+    category: Optional[str] = None,
+    sub_category: Optional[str] = None
 ) -> Optional[WardrobeItem]:
     """Update a wardrobe item."""
     item = get_wardrobe_item(db, item_id)
     if not item:
         return None
-    
+
     if name is not None:
         item.name = name
     if is_favorite is not None:
         item.is_favorite = is_favorite
+    if is_underused is not None:
+        item.is_underused = is_underused
     if category is not None:
         item.category = category
+    if sub_category is not None:
+        item.sub_category = sub_category
     
     db.commit()
     db.refresh(item)
