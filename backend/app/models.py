@@ -54,6 +54,7 @@ class Outfit(Base):
     id = Column(String, primary_key=True, default=generate_uuid)
     query_item_id = Column(String, ForeignKey('wardrobe_items.id'), nullable=True)
     rule_tags = Column(String, nullable=True)  # JSON string of rule tags
+    is_saved = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     # Relationships

@@ -1,102 +1,58 @@
 "use client"
 
 import { useState } from "react"
-import { ThumbsUp, ThumbsDown, Star } from "lucide-react"
+import { Bookmark, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { saveOutfit } from "@/lib/api"
 import { markOutfitRated } from "@/components/common/OnboardingWidget"
 
-interface FeedbackControlsProps {
-    onThumbsUp?: () => void
-    onThumbsDown?: () => void
-    onRate?: (rating: number) => void
+interface SaveOutfitButtonProps {
+    outfitId: string
+    onSave?: () => void
 }
 
-export function FeedbackControls({
-    onThumbsUp,
-    onThumbsDown,
-    onRate,
-}: FeedbackControlsProps) {
-    const [thumbState, setThumbState] = useState<"up" | "down" | null>(null)
-    const [rating, setRating] = useState<number>(0)
-    const [showConfirmation, setShowConfirmation] = useState(false)
+export function FeedbackControls({ outfitId, onSave }: SaveOutfitButtonProps) {
+    const [isSaving, setIsSaving] = useState(false)
+    const [isSaved, setIsSaved] = useState(false)
 
-    const handleThumbsUp = () => {
-        setThumbState("up")
-        onThumbsUp?.()
-        showFeedbackConfirmation()
-    }
-
-    const handleThumbsDown = () => {
-        setThumbState("down")
-        onThumbsDown?.()
-        showFeedbackConfirmation()
-    }
-
-    const handleRate = (value: number) => {
-        setRating(value)
-        onRate?.(value)
-        showFeedbackConfirmation()
-    }
-
-    const showFeedbackConfirmation = () => {
-        setShowConfirmation(true)
-        markOutfitRated()      // tick onboarding step
-        setTimeout(() => setShowConfirmation(false), 2000)
+    const handleSave = async () => {
+        try {
+            setIsSaving(true)
+            await saveOutfit(outfitId)
+            setIsSaved(true)
+            onSave?.()
+            markOutfitRated() // tick onboarding step (keeping old name for backward compatibility)
+        } catch (error) {
+            console.error("Failed to save outfit:", error)
+        } finally {
+            setIsSaving(false)
+        }
     }
 
     return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-center gap-3">
-                <Button
-                    variant={thumbState === "up" ? "default" : "outline"}
-                    size="icon"
-                    className={cn(
-                        "h-10 w-10 rounded-full transition-all",
-                        thumbState === "up" && "thumb-active"
-                    )}
-                    onClick={handleThumbsUp}
-                >
-                    <ThumbsUp className="h-5 w-5" />
-                    <span className="sr-only">Thumbs up</span>
-                </Button>
-                <Button
-                    variant={thumbState === "down" ? "default" : "outline"}
-                    size="icon"
-                    className={cn(
-                        "h-10 w-10 rounded-full transition-all",
-                        thumbState === "down" && "thumb-active"
-                    )}
-                    onClick={handleThumbsDown}
-                >
-                    <ThumbsDown className="h-5 w-5" />
-                    <span className="sr-only">Thumbs down</span>
-                </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-2">
-                {[1, 2, 3, 4, 5].map((value) => (
-                    <button
-                        key={value}
-                        onClick={() => handleRate(value)}
-                        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm transition-all hover:scale-110"
-                    >
-                        <Star
-                            className={cn(
-                                "h-6 w-6 transition-all",
-                                value <= rating
-                                    ? "fill-primary text-primary"
-                                    : "text-muted-foreground hover:text-primary/50"
-                            )}
-                        />
-                        <span className="sr-only">Rate {value} stars</span>
-                    </button>
-                ))}
-            </div>
-
-            {showConfirmation && (
+        <div className="flex flex-col items-center justify-center space-y-4">
+            <Button
+                size="lg"
+                disabled={isSaving || isSaved}
+                onClick={handleSave}
+                variant={isSaved ? "secondary" : "default"}
+                className="w-full sm:w-auto min-w-[200px] gap-2 font-medium"
+            >
+                {isSaved ? (
+                    <>
+                        <CheckCircle2 className="h-5 w-5" />
+                        Saved to Wardrobe
+                    </>
+                ) : (
+                    <>
+                        <Bookmark className="h-5 w-5" />
+                        {isSaving ? "Saving..." : "Save Outfit"}
+                    </>
+                )}
+            </Button>
+            {isSaved && (
                 <p className="text-sm text-center text-muted-foreground animate-in fade-in duration-200">
-                    Thanks, saved!
+                    You can find this in your Saved Outfits tab.
                 </p>
             )}
         </div>

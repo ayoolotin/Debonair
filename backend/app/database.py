@@ -46,6 +46,13 @@ def run_migrations():
                 "ALTER TABLE wardrobe_items ADD COLUMN tertiary_color_hex TEXT"
             ))
 
+        # Add is_saved to outfits
+        if not _column_exists(conn, "outfits", "is_saved"):
+            logger.info("Migration: adding 'is_saved' column to outfits")
+            conn.execute(text(
+                "ALTER TABLE outfits ADD COLUMN is_saved BOOLEAN DEFAULT FALSE"
+            ))
+
 
 def init_db():
     """Initialize the database by creating all tables, then run migrations."""

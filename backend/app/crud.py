@@ -135,12 +135,14 @@ def create_outfit(
     db: Session,
     item_ids: List[str],
     query_item_id: Optional[str] = None,
-    rule_tags: Optional[str] = None
+    rule_tags: Optional[str] = None,
+    is_saved: bool = False
 ) -> Outfit:
     """Create a new outfit with associated items."""
     outfit = Outfit(
         query_item_id=query_item_id,
-        rule_tags=rule_tags
+        rule_tags=rule_tags,
+        is_saved=is_saved
     )
     
     # Add items to outfit
@@ -164,9 +166,22 @@ def get_outfit(db: Session, outfit_id: str) -> Optional[Outfit]:
     return db.query(Outfit).filter(Outfit.id == outfit_id).first()
 
 
-def get_all_outfits(db: Session) -> List[Outfit]:
-    """Get all outfits."""
-    return db.query(Outfit).order_by(Outfit.created_at.desc()).all()
+def get_all_outfits(db: Session, only_saved: bool = True) -> List[Outfit]:
+    """Get all outfits, optionally filtered by is_saved."""
+    query = db.query(Outfit)
+    if only_saved:
+        query = query.filter(Outfit.is_saved == True)
+    return query.order_by(Outfit.created_at.desc()).all()
+
+
+def save_outfit(db: Session, outfit_id: str) -> Optional[Outfit]:
+    """Mark an outfit as saved."""
+    outfit = get_outfit(db, outfit_id)
+    if outfit:
+        outfit.is_saved = True
+        db.commit()
+        db.refresh(outfit)
+    return outfit
 
 
 # Feedback CRUD operations

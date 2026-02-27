@@ -145,6 +145,33 @@ export async function generateOutfits(queryItemId: string): Promise<Outfit[]> {
 }
 
 /**
+ * Get all saved outfits
+ */
+export async function getSavedOutfits(): Promise<Outfit[]> {
+    const response = await fetch(`${API_BASE_URL}/outfits`);
+
+    if (!response.ok) {
+        throw new Error('Failed to fetch saved outfits');
+    }
+
+    const data = await response.json();
+    return data.outfits;
+}
+
+/**
+ * Save an outfit
+ */
+export async function saveOutfit(outfitId: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/outfits/${outfitId}/save`, {
+        method: 'POST',
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to save outfit');
+    }
+}
+
+/**
  * Submit feedback for an item or outfit
  */
 export async function submitFeedback(data: {

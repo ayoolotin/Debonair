@@ -95,6 +95,11 @@ class GenerateOutfitResponse(BaseModel):
     outfits: List[OutfitResponse]
 
 
+class GetOutfitsResponse(BaseModel):
+    """Schema for getting a list of saved outfits."""
+    outfits: List[OutfitResponse]
+
+
 # Feedback Schemas
 
 class FeedbackRequest(BaseModel):

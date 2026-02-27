@@ -6,8 +6,12 @@ import { Button } from "@/components/ui/button"
 import { OutfitSlide, OutfitSlideProps } from "./OutfitSlide"
 import { FeedbackControls } from "./FeedbackControls"
 
+export interface OutfitSlidePropsWithId extends OutfitSlideProps {
+    id: string
+}
+
 interface OutfitCarouselProps {
-    outfits: OutfitSlideProps[]
+    outfits: OutfitSlidePropsWithId[]
 }
 
 export function OutfitCarousel({ outfits }: OutfitCarouselProps) {
@@ -73,9 +77,9 @@ export function OutfitCarousel({ outfits }: OutfitCarouselProps) {
                 <OutfitSlide {...outfits[currentIndex]} />
             </div>
 
-            {/* Feedback controls */}
+            {/* Feedback controls / Save Button */}
             <div className="max-w-md mx-auto">
-                <FeedbackControls />
+                <FeedbackControls outfitId={outfits[currentIndex].id} />
             </div>
 
             {/* Dots indicator */}
@@ -85,8 +89,8 @@ export function OutfitCarousel({ outfits }: OutfitCarouselProps) {
                         key={index}
                         onClick={() => setCurrentIndex(index)}
                         className={`h-2 rounded-full transition-all ${index === currentIndex
-                                ? "w-8 bg-primary"
-                                : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                            ? "w-8 bg-primary"
+                            : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
                             }`}
                     >
                         <span className="sr-only">Go to outfit {index + 1}</span>

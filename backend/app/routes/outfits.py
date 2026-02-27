@@ -5,7 +5,8 @@ from app.schemas import (
     GenerateOutfitRequest,
     GenerateOutfitResponse,
     OutfitResponse,
-    OutfitItemResponse
+    OutfitItemResponse,
+    GetOutfitsResponse
 )
 from app.services.outfit_engine import outfit_engine
 from app import crud
@@ -15,6 +16,56 @@ import json
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/outfits", tags=["outfits"])
+
+
+@router.get("", response_model=GetOutfitsResponse)
+def get_saved_outfits(db: Session = Depends(get_db)):
+    """Retrieve all saved outfits, ordered by newest first."""
+    saved_outfits = crud.get_all_outfits(db)
+    
+    outfit_responses = []
+    for outfit in saved_outfits:
+        items = [
+            OutfitItemResponse(
+                id=item.id,
+                name=item.name,
+                category=item.category,
+                color_hex=item.color_hex,
+                image_path=f"/uploads/{item.image_path}"
+            )
+            for item in outfit.items
+        ]
+        
+        # safely parse rule tags
+        rule_tags = []
+        if outfit.rule_tags:
+            try:
+                rule_tags = json.loads(outfit.rule_tags)
+            except json.JSONDecodeError:
+                pass
+                
+        # Generate on-the-fly description if none stored (the generation endpoint saves items, but descriptions are ephemeral right now so we recreate it)
+        description = outfit_engine.generate_outfit_description(outfit.items, rule_tags)
+        
+        outfit_responses.append(
+            OutfitResponse(
+                id=outfit.id,
+                items=items,
+                rule_tags=rule_tags,
+                description=description
+            )
+        )
+        
+    return GetOutfitsResponse(outfits=outfit_responses)
+
+
+@router.post("/{outfit_id}/save")
+def save_outfit(outfit_id: str, db: Session = Depends(get_db)):
+    """Mark an outfit as saved."""
+    outfit = crud.save_outfit(db, outfit_id)
+    if not outfit:
+        raise HTTPException(status_code=404, detail="Outfit not found")
+    return {"status": "success", "message": "Outfit saved"}
 
 
 @router.post("/generate", response_model=GenerateOutfitResponse)

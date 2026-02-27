@@ -6,27 +6,31 @@ import Image from "next/image"
 import { useSearchParams } from "next/navigation"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { OutfitCarousel } from "@/components/common/OutfitCarousel"
+import { OutfitCarousel, type OutfitSlidePropsWithId } from "@/components/common/OutfitCarousel"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
-import { generateOutfits, getWardrobeItem, getImageUrl, type Outfit, type WardrobeItem } from "@/lib/api"
+import { generateOutfits, getWardrobeItem, getImageUrl, getSavedOutfits, type Outfit, type WardrobeItem } from "@/lib/api"
 import { markOutfitGenerated } from "@/components/common/OnboardingWidget"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function OutfitsPage() {
     const searchParams = useSearchParams()
     const itemId = searchParams.get('item')
+    const [activeTab, setActiveTab] = useState(itemId ? "generate" : "saved")
 
     const [isLoading, setIsLoading] = useState(true)
     const [hasError, setHasError] = useState(false)
     const [queryItem, setQueryItem] = useState<WardrobeItem | null>(null)
-    const [outfits, setOutfits] = useState<OutfitSlideProps[]>([])
+    const [generatedOutfits, setGeneratedOutfits] = useState<OutfitSlidePropsWithId[]>([])
+
+    const [isLoadingSaved, setIsLoadingSaved] = useState(true)
+    const [savedOutfits, setSavedOutfits] = useState<OutfitSlidePropsWithId[]>([])
 
     useEffect(() => {
-        if (!itemId) {
-            setIsLoading(false)
-            return
-        }
-
-        const loadOutfits = async () => {
+        const loadGenerateTab = async () => {
+            if (!itemId) {
+                setIsLoading(false)
+                return
+            }
             try {
                 setIsLoading(true)
                 setHasError(false)
@@ -36,15 +40,16 @@ export function OutfitsPage() {
                 setQueryItem(item)
 
                 // Generate outfits
-                const generatedOutfits = await generateOutfits(itemId)
+                const outputs = await generateOutfits(itemId)
 
-                // Transform to OutfitSlideProps
-                const transformedOutfits: OutfitSlideProps[] = generatedOutfits.map((outfit: Outfit) => ({
+                // Transform to OutfitSlidePropsWithId
+                const transformedOutfits: OutfitSlidePropsWithId[] = outputs.map((outfit: Outfit) => ({
+                    id: outfit.id,
                     images: outfit.items.map(item => getImageUrl(item.image_path)),
                     description: outfit.description,
                 }))
 
-                setOutfits(transformedOutfits)
+                setGeneratedOutfits(transformedOutfits)
                 // Mark onboarding step as done
                 markOutfitGenerated()
             } catch (error) {
@@ -55,77 +60,30 @@ export function OutfitsPage() {
             }
         }
 
-        loadOutfits()
+        loadGenerateTab()
     }, [itemId])
 
-    if (!itemId) {
-        return (
-            <div className="container py-12 px-8">
-                <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
-                    <div className="mb-6 text-6xl">👕</div>
-                    <h2 className="text-2xl font-heading font-bold mb-2">
-                        Choose an item to generate outfits
-                    </h2>
-                    <p className="text-muted-foreground mb-6 max-w-md">
-                        Select a clothing item from your wardrobe to see outfit suggestions
-                    </p>
-                    <Link href="/wardrobe">
-                        <Button>Go to wardrobe</Button>
-                    </Link>
-                </div>
-            </div>
-        )
-    }
+    // Fetch saved outfits
+    useEffect(() => {
+        const loadSavedOutfits = async () => {
+            try {
+                setIsLoadingSaved(true)
+                const outputs = await getSavedOutfits()
+                const transformedOutfits: OutfitSlidePropsWithId[] = outputs.map((outfit: Outfit) => ({
+                    id: outfit.id,
+                    images: outfit.items.map(item => getImageUrl(item.image_path)),
+                    description: outfit.description,
+                }))
+                setSavedOutfits(transformedOutfits)
+            } catch (error) {
+                console.error('Failed to load saved outfits:', error)
+            } finally {
+                setIsLoadingSaved(false)
+            }
+        }
 
-    if (isLoading) {
-        return (
-            <div className="container py-12 px-8">
-                <div className="mb-8">
-                    <Link href="/wardrobe">
-                        <Button variant="ghost" className="gap-2 mb-4">
-                            <ArrowLeft className="h-4 w-4" />
-                            Back to wardrobe
-                        </Button>
-                    </Link>
-                    <h1 className="text-3xl font-heading font-bold">Outfits</h1>
-                </div>
-
-                <div className="flex flex-col items-center justify-center min-h-[400px]">
-                    <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-                    <p className="text-muted-foreground">Creating outfits...</p>
-                </div>
-            </div>
-        )
-    }
-
-    if (hasError || !queryItem) {
-        return (
-            <div className="container py-12 px-8">
-                <div className="mb-8">
-                    <Link href="/wardrobe">
-                        <Button variant="ghost" className="gap-2 mb-4">
-                            <ArrowLeft className="h-4 w-4" />
-                            Back to wardrobe
-                        </Button>
-                    </Link>
-                    <h1 className="text-3xl font-heading font-bold">Outfits</h1>
-                </div>
-
-                <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
-                    <div className="mb-6 text-6xl">😕</div>
-                    <h2 className="text-2xl font-heading font-bold mb-2">
-                        Couldn't generate outfits
-                    </h2>
-                    <p className="text-muted-foreground mb-6 max-w-md">
-                        Make sure you have at least 3 items in your wardrobe to generate outfit suggestions.
-                    </p>
-                    <Link href="/wardrobe">
-                        <Button>Back to wardrobe</Button>
-                    </Link>
-                </div>
-            </div>
-        )
-    }
+        loadSavedOutfits()
+    }, [])
 
     return (
         <div className="container py-12 px-8 max-w-5xl">
@@ -136,41 +94,134 @@ export function OutfitsPage() {
                         Back to wardrobe
                     </Button>
                 </Link>
-                <h1 className="text-3xl font-heading font-bold">Outfits</h1>
-            </div>
-
-            {/* Query item bar */}
-            <div className="mb-8 p-4 rounded-lg border bg-muted/30">
-                <div className="flex items-center gap-4">
-                    <div className="relative h-16 w-16 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                        <Image
-                            src={getImageUrl(queryItem.image_path)}
-                            alt={queryItem.name}
-                            fill
-                            className="object-cover"
-                            sizes="64px"
-                        />
-                    </div>
-                    <div className="flex-1">
-                        <h3 className="font-medium">{queryItem.name}</h3>
-                        <p className="text-sm text-muted-foreground">
-                            {queryItem.category.charAt(0).toUpperCase() + queryItem.category.slice(1)} |{" "}
-                            <span
-                                className="inline-flex items-center gap-1"
-                            >
-                                <span
-                                    className="inline-block h-3 w-3 rounded-full border"
-                                    style={{ backgroundColor: queryItem.color_hex }}
-                                />
-                                {queryItem.color_hex}
-                            </span>
-                        </p>
-                    </div>
+                <div className="flex items-center justify-between">
+                    <h1 className="text-3xl font-heading font-bold">Outfits</h1>
                 </div>
             </div>
 
-            {/* Outfit carousel */}
-            <OutfitCarousel outfits={outfits} />
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="mb-8 w-full max-w-md grid grid-cols-2">
+                    <TabsTrigger value="saved">Saved Outfits</TabsTrigger>
+                    <TabsTrigger value="generate">Generate New</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="saved" className="space-y-4">
+                    {isLoadingSaved ? (
+                        <div className="flex flex-col items-center justify-center min-h-[400px]">
+                            <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+                            <p className="text-muted-foreground">Loading your outfits...</p>
+                        </div>
+                    ) : savedOutfits.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center border rounded-lg bg-muted/10">
+                            <div className="mb-6 text-6xl">✨</div>
+                            <h2 className="text-2xl font-heading font-bold mb-2">
+                                No outfits saved yet
+                            </h2>
+                            <p className="text-muted-foreground mb-6 max-w-md">
+                                Head to your Wardrobe, click the sparkles icon on an item, and generate your first outfit.
+                            </p>
+                            <Link href="/wardrobe">
+                                <Button>Go to wardrobe</Button>
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {savedOutfits.map((outfit, i) => (
+                                <div key={i} className="border rounded-lg bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                    {/* Mini gallery for the card */}
+                                    <div className="aspect-[3/4] p-4 flex gap-2">
+                                        <div className="w-2/3 relative rounded-md overflow-hidden bg-muted">
+                                            {outfit.images[0] && (
+                                                <Image src={outfit.images[0]} alt="Outfit item" fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+                                            )}
+                                        </div>
+                                        <div className="w-1/3 flex flex-col gap-2">
+                                            {outfit.images.slice(1, 3).map((img, idx) => (
+                                                <div key={idx} className="flex-1 relative rounded-md overflow-hidden bg-muted">
+                                                    <Image src={img} alt="Outfit item" fill className="object-cover" sizes="(max-width: 768px) 50vw, 16vw" />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="p-4 pt-0 border-t mt-4 bg-muted/10">
+                                        <p className="text-sm pt-4 italic line-clamp-3">&quot;{outfit.description}&quot;</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </TabsContent>
+
+                <TabsContent value="generate" className="space-y-4">
+                    {!itemId ? (
+                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center border rounded-lg bg-muted/10">
+                            <div className="mb-6 text-6xl">👕</div>
+                            <h2 className="text-2xl font-heading font-bold mb-2">
+                                Choose an item to generate outfits
+                            </h2>
+                            <p className="text-muted-foreground mb-6 max-w-md">
+                                Select a clothing item from your wardrobe to see outfit suggestions
+                            </p>
+                            <Link href="/wardrobe">
+                                <Button>Go to wardrobe</Button>
+                            </Link>
+                        </div>
+                    ) : isLoading ? (
+                        <div className="flex flex-col items-center justify-center min-h-[400px] border rounded-lg bg-muted/10">
+                            <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+                            <p className="text-muted-foreground">Creating outfits...</p>
+                        </div>
+                    ) : hasError || !queryItem ? (
+                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center border rounded-lg bg-muted/10">
+                            <div className="mb-6 text-6xl">😕</div>
+                            <h2 className="text-2xl font-heading font-bold mb-2">
+                                Couldn't generate outfits
+                            </h2>
+                            <p className="text-muted-foreground mb-6 max-w-md">
+                                Make sure you have at least 3 items in your wardrobe to generate outfit suggestions.
+                            </p>
+                            <Link href="/wardrobe">
+                                <Button>Back to wardrobe</Button>
+                            </Link>
+                        </div>
+                    ) : (
+                        <>
+                            {/* Query item bar */}
+                            <div className="mb-8 p-4 rounded-lg border bg-muted/30">
+                                <div className="flex items-center gap-4">
+                                    <div className="relative h-16 w-16 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                                        <Image
+                                            src={getImageUrl(queryItem.image_path)}
+                                            alt={queryItem.name}
+                                            fill
+                                            className="object-cover"
+                                            sizes="64px"
+                                        />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="font-medium">{queryItem.name}</h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            {queryItem.category.charAt(0).toUpperCase() + queryItem.category.slice(1)} |{" "}
+                                            <span
+                                                className="inline-flex items-center gap-1"
+                                            >
+                                                <span
+                                                    className="inline-block h-3 w-3 rounded-full border"
+                                                    style={{ backgroundColor: queryItem.color_hex }}
+                                                />
+                                                {queryItem.color_hex}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Outfit carousel */}
+                            <OutfitCarousel outfits={generatedOutfits} />
+                        </>
+                    )}
+                </TabsContent>
+            </Tabs>
         </div>
     )
 }
