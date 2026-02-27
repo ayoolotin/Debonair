@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { Edit2, Trash2, Star, Sparkles, ChevronDown } from "lucide-react"
+import { Edit2, Trash2, Star, Sparkles, ChevronDown, Archive } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -30,6 +30,7 @@ export interface WardrobeCardProps {
     onRename?: (newName: string) => void
     onDelete?: () => void
     onToggleFavorite?: () => void
+    onToggleUnderused?: () => void
     onGenerateOutfit?: () => void
     onChangeCategory?: (newCategory: string) => void
 }
@@ -44,6 +45,7 @@ export function WardrobeCard({
     onRename,
     onDelete,
     onToggleFavorite,
+    onToggleUnderused,
     onGenerateOutfit,
     onChangeCategory,
 }: WardrobeCardProps) {
@@ -171,6 +173,21 @@ export function WardrobeCard({
                                 <span className="sr-only">Delete</span>
                             </Button>
 
+                            {/* Under-used */}
+                            <Button
+                                size="icon"
+                                variant={isUnderused ? "default" : "secondary"}
+                                className={cn(
+                                    "h-8 w-8 rounded-full",
+                                    isUnderused && "bg-amber-500 hover:bg-amber-600 text-white border-0"
+                                )}
+                                title={isUnderused ? "Remove under-used tag" : "Tag as under-used"}
+                                onClick={(e) => { e.stopPropagation(); onToggleUnderused?.() }}
+                            >
+                                <Archive className={cn("h-4 w-4", isUnderused && "fill-current")} />
+                                <span className="sr-only">Under-used</span>
+                            </Button>
+
                             {/* Favourite */}
                             <Button
                                 size="icon"
@@ -246,7 +263,7 @@ export function WardrobeCard({
                         </button>
 
                         {showCategoryPicker && (
-                            <div className="absolute bottom-full mb-1 left-0 z-50 bg-white border rounded-lg shadow-lg py-1 min-w-[120px]">
+                            <div className="absolute bottom-full mb-1 left-0 z-50 bg-card border rounded-lg shadow-lg py-1 min-w-[120px]">
                                 {CATEGORIES.map((cat) => (
                                     <button
                                         key={cat}

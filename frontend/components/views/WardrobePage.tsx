@@ -94,6 +94,22 @@ export function WardrobePage() {
         }
     }
 
+    // ── Toggle under-used ─────────────────────────────────────
+    const handleToggleUnderused = async (id: string, current: boolean) => {
+        // Optimistic UI update
+        setItems((prev) =>
+            prev.map((item) =>
+                item.id === id ? { ...item, isUnderused: !current } : item
+            )
+        )
+        try {
+            await updateWardrobeItem(id, { is_underused: !current })
+        } catch (err) {
+            console.error("Under-used toggle failed:", err)
+            loadWardrobe() // revert on error
+        }
+    }
+
     // ── Generate outfit ───────────────────────────────────────
     const handleGenerateOutfit = (id: string) => {
         router.push(`/outfits?item=${id}`)
@@ -122,6 +138,7 @@ export function WardrobePage() {
         onRename: (newName: string) => handleRename(item.id!, newName),
         onDelete: () => handleDelete(item.id!),
         onToggleFavorite: () => handleToggleFavorite(item.id!, item.isFavorite ?? false),
+        onToggleUnderused: () => handleToggleUnderused(item.id!, item.isUnderused ?? false),
         onGenerateOutfit: () => handleGenerateOutfit(item.id!),
         onChangeCategory: (newCat: string) => handleChangeCategory(item.id!, newCat),
     }))
