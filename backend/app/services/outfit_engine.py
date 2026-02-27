@@ -72,7 +72,8 @@ class OutfitEngine:
         with up to max_outfits arbitrary neighbours.
         """
         tops    = [i for i in available_items if i.category == 'top']
-        bottoms = [i for i in available_items if i.category in ('bottom', 'dress')]
+        bottoms = [i for i in available_items if i.category == 'bottom']
+        dresses = [i for i in available_items if i.category == 'dress']
         outers  = [i for i in available_items if i.category == 'outer']
         shoes   = [i for i in available_items if i.category == 'shoes']
 
@@ -90,7 +91,7 @@ class OutfitEngine:
                     for shoe in shoes[:2]:
                         combinations_list.append(combo + [outer, shoe])
 
-        elif query_item.category in ('bottom', 'dress'):
+        elif query_item.category == 'bottom':
             for top in tops:
                 combo = [top, query_item]
                 combinations_list.append(combo.copy())
@@ -99,6 +100,18 @@ class OutfitEngine:
                 for shoe in shoes[:3]:
                     combinations_list.append(combo + [shoe])
 
+        elif query_item.category == 'dress':
+            # Dresses are only paired with outers array and shoes array
+            combo = [query_item]
+            combinations_list.append(combo.copy())
+            for outer in outers:
+                combinations_list.append(combo + [outer])
+            for shoe in shoes[:3]:
+                combinations_list.append(combo + [shoe])
+            for outer in outers:
+                for shoe in shoes[:2]:
+                    combinations_list.append(combo + [outer, shoe])
+
         elif query_item.category == 'outer':
             for top in tops:
                 for bottom in bottoms:
@@ -106,6 +119,11 @@ class OutfitEngine:
                     combinations_list.append(combo.copy())
                     for shoe in shoes[:2]:
                         combinations_list.append(combo + [shoe])
+            for dress in dresses:
+                combo = [dress, query_item]
+                combinations_list.append(combo.copy())
+                for shoe in shoes[:2]:
+                    combinations_list.append(combo + [shoe])
 
         elif query_item.category == 'shoes':
             for top in tops:
@@ -114,6 +132,11 @@ class OutfitEngine:
                     combinations_list.append(combo.copy())
                     for outer in outers[:2]:
                         combinations_list.append(combo + [outer])
+            for dress in dresses:
+                combo = [dress, query_item]
+                combinations_list.append(combo.copy())
+                for outer in outers[:2]:
+                    combinations_list.append(combo + [outer])
 
         # ── Relaxed fallback ─────────────────────────────────────────────────
         # Used when strict top+bottom rules couldn't be met (e.g. wardrobe
@@ -125,19 +148,23 @@ class OutfitEngine:
                 "Falling back to cross-category relaxed generation."
             )
 
-            # Group available items by category (excluding query item's own category)
+            # Group available items by category (excluding query item's own category and incompatible types based on dress exclusion)
             by_cat: dict[str, list] = {}
             for item in available_items:
-                if item.category != query_item.category:   # ← key: different category only
+                if item.category != query_item.category:
+                    if query_item.category == 'dress' and item.category in ('top', 'bottom'):
+                        continue # Skip tops and bottoms for dresses
+                    if item.category == 'dress' and query_item.category in ('top', 'bottom'):
+                        continue # Skip dresses for tops and bottoms
                     by_cat.setdefault(item.category, []).append(item)
 
             # Complementary priority map: what do we ideally pair with each category?
             COMPLEMENT_PRIORITY: dict[str, list[str]] = {
-                'top':    ['bottom', 'outer', 'shoes', 'dress'],
+                'top':    ['bottom', 'outer', 'shoes'],
                 'bottom': ['top', 'outer', 'shoes'],
-                'outer':  ['top', 'bottom', 'shoes'],
+                'outer':  ['top', 'bottom', 'dress', 'shoes'],
                 'dress':  ['outer', 'shoes'],
-                'shoes':  ['top', 'bottom', 'outer'],
+                'shoes':  ['top', 'bottom', 'dress', 'outer'],
             }
             priority = COMPLEMENT_PRIORITY.get(query_item.category, list(by_cat.keys()))
 

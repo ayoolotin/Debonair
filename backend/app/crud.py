@@ -30,9 +30,6 @@ def create_wardrobe_item(
     db.commit()
     db.refresh(item)
     
-    # Update underused status for all items
-    update_underused_status(db)
-    
     return item
 
 
@@ -98,35 +95,7 @@ def delete_wardrobe_item(db: Session, item_id: str) -> bool:
     return True
 
 
-def update_underused_status(db: Session):
-    """
-    Update the underused status for all items.
-    An item is considered underused if it hasn't been used in an outfit
-    in the last 30 days or has been used less than average.
-    """
-    # Get all items
-    all_items = db.query(WardrobeItem).all()
-    
-    if len(all_items) < 5:
-        # Not enough items to determine underused status
-        return
-    
-    # Count outfit usage for each item in the last 30 days
-    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
-    
-    for item in all_items:
-        # Count recent outfits
-        recent_outfit_count = db.query(Outfit).join(
-            outfit_items
-        ).filter(
-            outfit_items.c.item_id == item.id,
-            Outfit.created_at >= thirty_days_ago
-        ).count()
-        
-        # Mark as underused if used in 0-1 outfits
-        item.is_underused = recent_outfit_count <= 1
-    
-    db.commit()
+
 
 
 # Outfit CRUD operations
@@ -154,9 +123,6 @@ def create_outfit(
     db.add(outfit)
     db.commit()
     db.refresh(outfit)
-    
-    # Update underused status after creating outfit
-    update_underused_status(db)
     
     return outfit
 
