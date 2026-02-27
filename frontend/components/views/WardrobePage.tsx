@@ -135,6 +135,27 @@ export function WardrobePage() {
         }
     }
 
+    // ── Change colors ─────────────────────────────────────────
+    const handleChangeColors = async (id: string, primary: string, secondary?: string, tertiary?: string) => {
+        setItems((prev) =>
+            prev.map((item) =>
+                item.id === id
+                    ? { ...item, color: primary, secondaryColor: secondary, tertiaryColor: tertiary }
+                    : item
+            )
+        )
+        try {
+            await updateWardrobeItem(id, {
+                color_hex: primary,
+                secondary_color_hex: secondary,
+                tertiary_color_hex: tertiary
+            })
+        } catch (err) {
+            console.error("Color change failed:", err)
+            loadWardrobe()
+        }
+    }
+
     // ── Build card props ──────────────────────────────────────
     const itemsWithHandlers: WardrobeCardProps[] = items.map((item) => ({
         ...item,
@@ -144,6 +165,7 @@ export function WardrobePage() {
         onToggleUnderused: () => handleToggleUnderused(item.id!, item.isUnderused ?? false),
         onGenerateOutfit: () => handleGenerateOutfit(item.id!),
         onChangeCategory: (newCat: string) => handleChangeCategory(item.id!, newCat),
+        onChangeColors: (p: string, s?: string, t?: string) => handleChangeColors(item.id!, p, s, t),
     }))
 
     const isEmpty = items.length === 0 && !isLoading

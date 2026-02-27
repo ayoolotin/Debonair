@@ -47,10 +47,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="flex items-center gap-4">
-                        <Button className="gap-2">
-                            <Sparkles className="h-4 w-4" />
-                            Generate outfit
-                        </Button>
                         <Link href="/settings">
                             <Button variant="ghost" size="icon" className="rounded-full">
                                 <Settings className="h-5 w-5" />

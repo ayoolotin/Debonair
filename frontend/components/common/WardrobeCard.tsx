@@ -36,6 +36,7 @@ export interface WardrobeCardProps {
     onToggleUnderused?: () => void
     onGenerateOutfit?: () => void
     onChangeCategory?: (newCategory: string) => void
+    onChangeColors?: (primary: string, secondary?: string, tertiary?: string) => void
 }
 
 export function WardrobeCard({
@@ -54,6 +55,7 @@ export function WardrobeCard({
     onToggleUnderused,
     onGenerateOutfit,
     onChangeCategory,
+    onChangeColors,
 }: WardrobeCardProps) {
     const [isHovered, setIsHovered] = useState(false)
 
@@ -302,24 +304,45 @@ export function WardrobeCard({
                     {/* Colour swatches */}
                     <div className="flex items-center gap-1.5 ml-auto">
                         <div className="flex -space-x-1">
-                            <div
-                                className="h-3.5 w-3.5 rounded-full border border-border z-30"
-                                style={{ backgroundColor: color }}
-                                title="Primary color"
-                            />
-                            {secondaryColor && (
+                            <label className="relative cursor-pointer" title="Change primary colour">
                                 <div
-                                    className="h-3.5 w-3.5 rounded-full border border-border z-20"
-                                    style={{ backgroundColor: secondaryColor }}
-                                    title="Secondary color"
+                                    className="h-3.5 w-3.5 rounded-full border border-border z-30 peer"
+                                    style={{ backgroundColor: color }}
                                 />
+                                <input
+                                    type="color"
+                                    value={color}
+                                    onChange={(e) => onChangeColors?.(e.target.value, secondaryColor, tertiaryColor)}
+                                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                                />
+                            </label>
+                            {secondaryColor && (
+                                <label className="relative cursor-pointer" title="Change secondary colour">
+                                    <div
+                                        className="h-3.5 w-3.5 rounded-full border border-border z-20 peer"
+                                        style={{ backgroundColor: secondaryColor }}
+                                    />
+                                    <input
+                                        type="color"
+                                        value={secondaryColor}
+                                        onChange={(e) => onChangeColors?.(color, e.target.value, tertiaryColor)}
+                                        className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                                    />
+                                </label>
                             )}
                             {tertiaryColor && (
-                                <div
-                                    className="h-3.5 w-3.5 rounded-full border border-border z-10"
-                                    style={{ backgroundColor: tertiaryColor }}
-                                    title="Tertiary color"
-                                />
+                                <label className="relative cursor-pointer" title="Change tertiary colour">
+                                    <div
+                                        className="h-3.5 w-3.5 rounded-full border border-border z-10 peer"
+                                        style={{ backgroundColor: tertiaryColor }}
+                                    />
+                                    <input
+                                        type="color"
+                                        value={tertiaryColor}
+                                        onChange={(e) => onChangeColors?.(color, secondaryColor, e.target.value)}
+                                        className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                                    />
+                                </label>
                             )}
                         </div>
                     </div>
