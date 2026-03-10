@@ -30,6 +30,7 @@ export interface Outfit {
     id: string;
     items: OutfitItem[];
     rule_tags: string[];
+    title: string;
     description: string;
 }
 
@@ -66,7 +67,9 @@ export async function uploadImage(file: File): Promise<UploadResponse> {
  * Get all wardrobe items
  */
 export async function getWardrobeItems(): Promise<WardrobeItem[]> {
-    const response = await fetch(`${API_BASE_URL}/wardrobe`);
+    const response = await fetch(`${API_BASE_URL}/wardrobe`, {
+        cache: 'no-store'
+    });
 
     if (!response.ok) {
         throw new Error('Failed to fetch wardrobe items');
@@ -79,7 +82,9 @@ export async function getWardrobeItems(): Promise<WardrobeItem[]> {
  * Get a single wardrobe item
  */
 export async function getWardrobeItem(id: string): Promise<WardrobeItem> {
-    const response = await fetch(`${API_BASE_URL}/wardrobe/${id}`);
+    const response = await fetch(`${API_BASE_URL}/wardrobe/${id}`, {
+        cache: 'no-store'
+    });
 
     if (!response.ok) {
         throw new Error('Failed to fetch wardrobe item');
@@ -148,7 +153,9 @@ export async function generateOutfits(queryItemId: string): Promise<Outfit[]> {
  * Get all saved outfits
  */
 export async function getSavedOutfits(): Promise<Outfit[]> {
-    const response = await fetch(`${API_BASE_URL}/outfits`);
+    const response = await fetch(`${API_BASE_URL}/outfits`, {
+        cache: 'no-store'
+    });
 
     if (!response.ok) {
         throw new Error('Failed to fetch saved outfits');
@@ -168,6 +175,19 @@ export async function saveOutfit(outfitId: string): Promise<void> {
 
     if (!response.ok) {
         throw new Error('Failed to save outfit');
+    }
+}
+
+/**
+ * Delete an outfit
+ */
+export async function deleteOutfit(outfitId: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/outfits/${outfitId}`, {
+        method: 'DELETE',
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to delete outfit');
     }
 }
 

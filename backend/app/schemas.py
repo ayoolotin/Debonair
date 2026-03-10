@@ -84,6 +84,7 @@ class OutfitResponse(BaseModel):
     id: str
     items: List[OutfitItemResponse]
     rule_tags: Optional[List[str]] = []
+    title: str
     description: str
     
     class Config:

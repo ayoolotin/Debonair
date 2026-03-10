@@ -3,10 +3,11 @@ import { Card, CardContent } from "@/components/ui/card"
 
 export interface OutfitSlideProps {
     images: string[]
+    title: string
     description: string
 }
 
-export function OutfitSlide({ images, description }: OutfitSlideProps) {
+export function OutfitSlide({ images, title, description }: OutfitSlideProps) {
     return (
         <Card className="overflow-hidden">
             <CardContent className="p-6">
@@ -29,9 +30,12 @@ export function OutfitSlide({ images, description }: OutfitSlideProps) {
                 </div>
 
                 {/* Description */}
-                <p className="text-center text-sm text-muted-foreground">
-                    {description}
-                </p>
+                <div className="text-center space-y-2">
+                    <h3 className="font-semibold text-lg">{title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                        {description}
+                    </p>
+                </div>
             </CardContent>
         </Card>
     )

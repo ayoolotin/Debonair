@@ -4,11 +4,11 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useSearchParams } from "next/navigation"
-import { ArrowLeft, Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { OutfitCarousel, type OutfitSlidePropsWithId } from "@/components/common/OutfitCarousel"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
-import { generateOutfits, getWardrobeItem, getImageUrl, getSavedOutfits, type Outfit, type WardrobeItem } from "@/lib/api"
+import { generateOutfits, getWardrobeItem, getImageUrl, getSavedOutfits, deleteOutfit, type Outfit, type WardrobeItem } from "@/lib/api"
 import { markOutfitGenerated } from "@/components/common/OnboardingWidget"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -46,6 +46,7 @@ export function OutfitsPage() {
                 const transformedOutfits: OutfitSlidePropsWithId[] = outputs.map((outfit: Outfit) => ({
                     id: outfit.id,
                     images: outfit.items.map(item => getImageUrl(item.image_path)),
+                    title: outfit.title,
                     description: outfit.description,
                 }))
 
@@ -71,6 +72,7 @@ export function OutfitsPage() {
             const transformedOutfits: OutfitSlidePropsWithId[] = outputs.map((outfit: Outfit) => ({
                 id: outfit.id,
                 images: outfit.items.map(item => getImageUrl(item.image_path)),
+                title: outfit.title,
                 description: outfit.description,
             }))
             setSavedOutfits(transformedOutfits)
@@ -84,6 +86,18 @@ export function OutfitsPage() {
     useEffect(() => {
         loadSavedOutfits()
     }, [])
+
+    const handleDeleteOutfit = async (outfitId: string) => {
+        try {
+            await deleteOutfit(outfitId)
+            // Optimistic update
+            setSavedOutfits(prev => prev.filter(outfit => outfit.id !== outfitId))
+        } catch (error) {
+            console.error('Failed to delete outfit:', error)
+            // Re-fetch on error to ensure sync
+            loadSavedOutfits()
+        }
+    }
 
     return (
         <div className="container py-12 px-8 max-w-5xl">
@@ -127,7 +141,16 @@ export function OutfitsPage() {
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {savedOutfits.map((outfit, i) => (
-                                <div key={i} className="border rounded-lg bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                <div key={i} className="group relative border rounded-lg bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="absolute top-2 right-2 text-muted-foreground hover:text-destructive z-10 bg-background/50 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                        onClick={() => handleDeleteOutfit(outfit.id)}
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                        <span className="sr-only">Delete outfit</span>
+                                    </Button>
                                     {/* Mini gallery for the card */}
                                     <div className="aspect-[3/4] p-4 flex gap-2">
                                         <div className="w-2/3 relative rounded-md overflow-hidden bg-muted">
@@ -143,8 +166,9 @@ export function OutfitsPage() {
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="p-4 pt-0 border-t mt-4 bg-muted/10">
-                                        <p className="text-sm pt-4 italic line-clamp-3">&quot;{outfit.description}&quot;</p>
+                                    <div className="p-4 pt-0 border-t mt-4 bg-muted/10 space-y-2">
+                                        <h3 className="font-semibold pt-4 line-clamp-1">{outfit.title}</h3>
+                                        <p className="text-sm italic line-clamp-3">&quot;{outfit.description}&quot;</p>
                                     </div>
                                 </div>
                             ))}

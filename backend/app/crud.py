@@ -150,6 +150,17 @@ def save_outfit(db: Session, outfit_id: str) -> Optional[Outfit]:
     return outfit
 
 
+def delete_outfit(db: Session, outfit_id: str) -> bool:
+    """Delete an outfit."""
+    outfit = get_outfit(db, outfit_id)
+    if not outfit:
+        return False
+    
+    db.delete(outfit)
+    db.commit()
+    return True
+
+
 # Feedback CRUD operations
 
 def create_feedback(

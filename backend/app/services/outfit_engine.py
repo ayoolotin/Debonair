@@ -408,6 +408,49 @@ class OutfitEngine:
 
         return " ".join(parts)
 
+    def generate_outfit_title(
+        self,
+        outfit_items: List[WardrobeItem],
+        rule_tags: List[str]
+    ) -> str:
+        """Generate a short title for an outfit."""
+        if not outfit_items:
+            return "Outfit Combination"
+        
+        # Find the primary item (outer if exists, else dress, else top, else bottom)
+        categories = {item.category: item for item in outfit_items}
+        
+        primary_item = None
+        if 'outer' in categories:
+            primary_item = categories['outer']
+        elif 'dress' in categories:
+            primary_item = categories['dress']
+        elif 'top' in categories:
+            primary_item = categories['top']
+        elif 'bottom' in categories:
+            primary_item = categories['bottom']
+        else:
+            primary_item = outfit_items[0]
+            
+        colour = self._closest_colour_name(primary_item.color_hex).title()
+        
+        if getattr(primary_item, "sub_category", None):
+            type_label = primary_item.sub_category.title()
+        else:
+            type_label = self._CATEGORY_LABELS.get(primary_item.category.lower(), primary_item.category.lower()).title()
+            
+        vibe = ""
+        if "layered" in rule_tags:
+            vibe = "Layered "
+        elif "harmonious" in rule_tags:
+            vibe = "Harmonious "
+        elif "contrasting" in rule_tags:
+            vibe = "Bold "
+        elif "relaxed" in rule_tags:
+            vibe = "Relaxed "
+            
+        return f"{vibe}{colour} {type_label} Look"
+
 
 # Global outfit engine instance
 outfit_engine = OutfitEngine()

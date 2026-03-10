@@ -49,12 +49,14 @@ def get_saved_outfits(db: Session = Depends(get_db)):
                 
         # Generate on-the-fly description if none stored (the generation endpoint saves items, but descriptions are ephemeral right now so we recreate it)
         description = outfit_engine.generate_outfit_description(outfit.items, rule_tags)
+        title = outfit_engine.generate_outfit_title(outfit.items, rule_tags)
         
         outfit_responses.append(
             OutfitResponse(
                 id=outfit.id,
                 items=items,
                 rule_tags=rule_tags,
+                title=title,
                 description=description
             )
         )
@@ -69,6 +71,15 @@ def save_outfit(outfit_id: str, db: Session = Depends(get_db)):
     if not outfit:
         raise HTTPException(status_code=404, detail="Outfit not found")
     return {"status": "success", "message": "Outfit saved"}
+
+
+@router.delete("/{outfit_id}")
+def delete_outfit(outfit_id: str, db: Session = Depends(get_db)):
+    """Delete an outfit."""
+    success = crud.delete_outfit(db, outfit_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Outfit not found")
+    return {"status": "success", "message": "Outfit deleted"}
 
 
 @router.post("/generate", response_model=GenerateOutfitResponse)
@@ -127,6 +138,7 @@ def generate_outfits(
         
         # Generate description
         description = outfit_engine.generate_outfit_description(outfit_items, rule_tags)
+        title = outfit_engine.generate_outfit_title(outfit_items, rule_tags)
         
         # Convert items to response format
         outfit_item_responses = []
@@ -146,6 +158,7 @@ def generate_outfits(
                 id=outfit.id,
                 items=outfit_item_responses,
                 rule_tags=rule_tags,
+                title=title,
                 description=description
             )
         )
