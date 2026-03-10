@@ -4,13 +4,14 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useSearchParams } from "next/navigation"
-import { ArrowLeft, Loader2, Trash2 } from "lucide-react"
+import { ArrowLeft, Loader2, Trash2, Maximize2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { OutfitCarousel, type OutfitSlidePropsWithId } from "@/components/common/OutfitCarousel"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
 import { generateOutfits, getWardrobeItem, getImageUrl, getSavedOutfits, deleteOutfit, type Outfit, type WardrobeItem } from "@/lib/api"
 import { markOutfitGenerated } from "@/components/common/OnboardingWidget"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
 
 export function OutfitsPage() {
     const searchParams = useSearchParams()
@@ -151,6 +152,33 @@ export function OutfitsPage() {
                                         <Trash2 className="h-4 w-4" />
                                         <span className="sr-only">Delete outfit</span>
                                     </Button>
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="absolute top-2 right-12 text-muted-foreground hover:text-foreground z-10 bg-background/50 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                            >
+                                                <Maximize2 className="h-4 w-4" />
+                                                <span className="sr-only">Enlarge preview</span>
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent className="max-w-2xl bg-card border-border overflow-hidden p-0">
+                                            <div className="p-6">
+                                                <div className="grid grid-cols-2 gap-4 mb-6">
+                                                    {outfit.images.map((img, idx) => (
+                                                        <div key={idx} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
+                                                            <Image src={img} alt="Outfit item" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <div className="text-center space-y-2">
+                                                    <h3 className="font-semibold text-xl">{outfit.title}</h3>
+                                                    <p className="text-sm text-muted-foreground">{outfit.description}</p>
+                                                </div>
+                                            </div>
+                                        </DialogContent>
+                                    </Dialog>
                                     {/* Mini gallery for the card */}
                                     <div className="aspect-[3/4] p-4 flex gap-2">
                                         <div className="w-2/3 relative rounded-md overflow-hidden bg-muted">
@@ -159,7 +187,7 @@ export function OutfitsPage() {
                                             )}
                                         </div>
                                         <div className="w-1/3 flex flex-col gap-2">
-                                            {outfit.images.slice(1, 3).map((img, idx) => (
+                                            {outfit.images.slice(1, 4).map((img, idx) => (
                                                 <div key={idx} className="flex-1 relative rounded-md overflow-hidden bg-muted">
                                                     <Image src={img} alt="Outfit item" fill className="object-cover" sizes="(max-width: 768px) 50vw, 16vw" />
                                                 </div>
