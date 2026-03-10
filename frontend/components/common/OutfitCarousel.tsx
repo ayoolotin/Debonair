@@ -12,9 +12,10 @@ export interface OutfitSlidePropsWithId extends OutfitSlideProps {
 
 interface OutfitCarouselProps {
     outfits: OutfitSlidePropsWithId[]
+    onOutfitSaved?: () => void
 }
 
-export function OutfitCarousel({ outfits }: OutfitCarouselProps) {
+export function OutfitCarousel({ outfits, onOutfitSaved }: OutfitCarouselProps) {
     const [currentIndex, setCurrentIndex] = useState(0)
 
     const goToPrevious = () => {
@@ -79,7 +80,7 @@ export function OutfitCarousel({ outfits }: OutfitCarouselProps) {
 
             {/* Feedback controls / Save Button */}
             <div className="max-w-md mx-auto">
-                <FeedbackControls outfitId={outfits[currentIndex].id} />
+                <FeedbackControls outfitId={outfits[currentIndex].id} onSave={onOutfitSaved} />
             </div>
 
             {/* Dots indicator */}

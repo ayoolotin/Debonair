@@ -25,6 +25,9 @@ def get_saved_outfits(db: Session = Depends(get_db)):
     
     outfit_responses = []
     for outfit in saved_outfits:
+        if not outfit.items:
+            continue
+            
         items = [
             OutfitItemResponse(
                 id=item.id,

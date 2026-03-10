@@ -64,24 +64,24 @@ export function OutfitsPage() {
     }, [itemId])
 
     // Fetch saved outfits
-    useEffect(() => {
-        const loadSavedOutfits = async () => {
-            try {
-                setIsLoadingSaved(true)
-                const outputs = await getSavedOutfits()
-                const transformedOutfits: OutfitSlidePropsWithId[] = outputs.map((outfit: Outfit) => ({
-                    id: outfit.id,
-                    images: outfit.items.map(item => getImageUrl(item.image_path)),
-                    description: outfit.description,
-                }))
-                setSavedOutfits(transformedOutfits)
-            } catch (error) {
-                console.error('Failed to load saved outfits:', error)
-            } finally {
-                setIsLoadingSaved(false)
-            }
+    const loadSavedOutfits = async () => {
+        try {
+            setIsLoadingSaved(true)
+            const outputs = await getSavedOutfits()
+            const transformedOutfits: OutfitSlidePropsWithId[] = outputs.map((outfit: Outfit) => ({
+                id: outfit.id,
+                images: outfit.items.map(item => getImageUrl(item.image_path)),
+                description: outfit.description,
+            }))
+            setSavedOutfits(transformedOutfits)
+        } catch (error) {
+            console.error('Failed to load saved outfits:', error)
+        } finally {
+            setIsLoadingSaved(false)
         }
+    }
 
+    useEffect(() => {
         loadSavedOutfits()
     }, [])
 
@@ -99,7 +99,7 @@ export function OutfitsPage() {
                 </div>
             </div>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); if (tab === "saved") loadSavedOutfits() }} className="w-full">
                 <TabsList className="mb-8 w-full max-w-md grid grid-cols-2">
                     <TabsTrigger value="saved">Saved Outfits</TabsTrigger>
                     <TabsTrigger value="generate">Generate New</TabsTrigger>
@@ -217,7 +217,7 @@ export function OutfitsPage() {
                             </div>
 
                             {/* Outfit carousel */}
-                            <OutfitCarousel outfits={generatedOutfits} />
+                            <OutfitCarousel outfits={generatedOutfits} onOutfitSaved={loadSavedOutfits} />
                         </>
                     )}
                 </TabsContent>

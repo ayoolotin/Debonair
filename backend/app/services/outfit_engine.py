@@ -351,6 +351,8 @@ class OutfitEngine:
         rule_tags: List[str]
     ) -> str:
         """Generate a detailed, human-readable description for an outfit."""
+        if not outfit_items:
+            return "An outfit combination."
 
         # ── Build per-item phrases ────────────────────────────────
         item_phrases = []
