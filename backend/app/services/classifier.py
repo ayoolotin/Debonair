@@ -29,7 +29,7 @@ class ClassifierService:
             "a casual shirt":            ("top", "casual shirt"),
             "a blouse":                  ("top", "blouse"),
             "a sweater":                 ("top", "sweater"),
-            "a hoodie":                  ("top", "hoodie"),
+            "a hoodie":                  ("outer", "hoodie"),
             "a sweatshirt":              ("top", "sweatshirt"),
             "a tank top":                ("top", "tank top"),
             "a vest top":                ("top", "vest top"),

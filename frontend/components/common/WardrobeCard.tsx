@@ -240,7 +240,7 @@ export function WardrobeCard({
                             if (e.key === "Enter") commitRename()
                             if (e.key === "Escape") cancelRename()
                         }}
-                        className="w-full text-sm font-medium border rounded px-2 py-0.5 focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full text-black text-sm font-medium border rounded px-2 py-0.5 focus:outline-none focus:ring-2 focus:ring-primary"
                         onClick={(e) => e.stopPropagation()}
                     />
                 ) : (

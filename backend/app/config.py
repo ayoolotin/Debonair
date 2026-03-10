@@ -50,7 +50,7 @@ CATEGORY_MAPPING = {
     "top": "top",
     "blouse": "top",
     "sweater": "top",
-    "hoodie": "top",
+    "hoodie": "outer",
     "pants": "bottom",
     "jeans": "bottom",
     "trousers": "bottom",
