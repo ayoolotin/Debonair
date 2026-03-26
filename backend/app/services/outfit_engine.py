@@ -43,10 +43,16 @@ class OutfitEngine:
         
         # Score and rank combinations
         scored_outfits = []
+        seen_outfits = set()
+        
         for combo in combinations_list:
             score, rule_tags = self._score_outfit(combo)
             if score > 0:  # Only include valid outfits
-                scored_outfits.append((combo, rule_tags, score))
+                # Deduplicate by sorting item IDs
+                outfit_signature = tuple(sorted(item.id for item in combo))
+                if outfit_signature not in seen_outfits:
+                    seen_outfits.add(outfit_signature)
+                    scored_outfits.append((combo, rule_tags, score))
         
         # Sort by score (descending)
         scored_outfits.sort(key=lambda x: x[2], reverse=True)
@@ -242,19 +248,27 @@ class OutfitEngine:
         # Check rules
         categories = [item.category for item in outfit_items]
 
-        # Hard rule: never two items of the same category (shirt+shirt, etc.)
-        # 'top' is the only category that can appear more than once in theory,
-        # but we ban all duplicates for clean outfit recommendations.
-        if len(categories) != len(set(categories)):
-            return 0.0, ["duplicate_category"]
+        # Count frequency of each category
+        cat_counts = {}
+        for c in categories:
+            cat_counts[c] = cat_counts.get(c, 0) + 1
+
+        # Hard rule: ban duplicate categories, except allow up to 2 outerwear pieces
+        outer_count = cat_counts.get('outer', 0)
+        for c, count in cat_counts.items():
+            if c == 'outer':
+                if count > 2:
+                    return 0.0, ["too_many_outers"]
+            else:
+                if count > 1:
+                    return 0.0, [f"duplicate_category_{c}"]
 
         has_top    = 'top' in categories
         has_bottom = 'bottom' in categories or 'dress' in categories
 
-        # Max 2 outers — hard rule
-        outer_count = categories.count('outer')
-        if outer_count > 2:
-            return 0.0, ["too_many_outers"]
+        # Mandatory base layers when using 2 outerwear items
+        if outer_count == 2 and not ('top' in categories and 'bottom' in categories):
+            return 0.0, ["missing_base_layers_for_multiple_outers"]
 
         # Soft rule: preferred but not blocking (relaxed fallback outfits won't have both)
         if not (has_top and has_bottom):

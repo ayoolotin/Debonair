@@ -11,9 +11,9 @@ export function OutfitSlide({ images, title, description }: OutfitSlideProps) {
     return (
         <Card className="overflow-hidden">
             <CardContent className="p-6">
-                {/* Outfit items in a 2x2 grid */}
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                    {images.slice(0, 4).map((image, index) => (
+                {/* Outfit items in a dynamic grid */}
+                <div className={`grid ${images.length > 4 ? 'grid-cols-3' : 'grid-cols-2'} gap-4 mb-6`}>
+                    {images.slice(0, 5).map((image, index) => (
                         <div
                             key={index}
                             className="relative aspect-square rounded-lg overflow-hidden bg-muted"

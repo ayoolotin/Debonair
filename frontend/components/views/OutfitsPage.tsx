@@ -165,7 +165,7 @@ export function OutfitsPage() {
                                         </DialogTrigger>
                                         <DialogContent className="max-w-2xl bg-card border-border overflow-hidden p-0">
                                             <div className="p-6">
-                                                <div className="grid grid-cols-2 gap-4 mb-6">
+                                                <div className={`grid ${outfit.images.length > 4 ? 'grid-cols-3' : 'grid-cols-2'} gap-4 mb-6`}>
                                                     {outfit.images.map((img, idx) => (
                                                         <div key={idx} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
                                                             <Image src={img} alt="Outfit item" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
@@ -187,7 +187,7 @@ export function OutfitsPage() {
                                             )}
                                         </div>
                                         <div className="w-1/3 flex flex-col gap-2">
-                                            {outfit.images.slice(1, 4).map((img, idx) => (
+                                            {outfit.images.slice(1, 5).map((img, idx) => (
                                                 <div key={idx} className="flex-1 relative rounded-md overflow-hidden bg-muted">
                                                     <Image src={img} alt="Outfit item" fill className="object-cover" sizes="(max-width: 768px) 50vw, 16vw" />
                                                 </div>
