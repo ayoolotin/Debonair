@@ -20,59 +20,6 @@ Debonair is an intelligent wardrobe management application that transforms how u
 
 ---
 
-## 🚀 Quick Start
-
-### Prerequisites
-- **Node.js** 16+ (for frontend)
-- **Python** 3.11+ (for backend)
-- **npm** or **yarn**
-
-### Frontend Setup
-
-```bash
-# Navigate to frontend directory
-cd frontend
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Backend Setup
-
-```bash
-# Navigate to backend directory
-cd backend
-
-# Create virtual environment
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-copy .env.example .env
-
-# Run development server
-python run.py
-```
-
-The API will be available at [http://localhost:8000](http://localhost:8000)
-- **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-
----
-
 ## 📁 Project Structure
 
 ### Full Repository Layout
@@ -92,7 +39,7 @@ debonair/
 │   │   ├── layout/            # Layout components (AppLayout)
 │   │   ├── views/             # Page-level components
 │   │   ├── common/            # Shared feature components
-│   │   └── ui/                # Base UI components (shadcn/ui)
+│   │   └── ui/                # Base UI components
 │   ├── lib/                   # Utility functions and helpers
 │   ├── public/                # Static assets
 │   ├── package.json           # Dependencies
@@ -115,7 +62,7 @@ debonair/
 │   │   ├── database.py        # Database connection & setup
 │   │   ├── config.py          # Configuration management
 │   │   ├── utils.py           # Utility functions
-│   │   └── main.py            # FastAPI app initialization
+│   │   └── main.py            # FastAPI app initialisation
 │   ├── uploads/               # Uploaded clothing images
 │   ├── requirements.txt       # Python dependencies
 │   ├── run.py                 # Development server launcher
@@ -145,8 +92,6 @@ debonair/
 - **Framework**: [Next.js 14](https://nextjs.org/) (React with App Router)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components**: [shadcn/ui](https://ui.shadcn.com/)
-- **Icons**: [lucide-react](https://lucide.dev/)
 
 ### Backend
 - **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (async Python)
@@ -159,7 +104,6 @@ debonair/
 ### DevOps & Tools
 - **Version Control**: Git & GitHub
 - **Package Management**: npm (frontend), pip (backend)
-- **Task Runner**: npm scripts
 
 ---
 
@@ -171,7 +115,7 @@ debonair/
 ### Wardrobe Management
 - `GET /wardrobe` - Get all wardrobe items
 - `GET /wardrobe/{id}` - Get a specific wardrobe item
-- `PATCH /wardrobe/{id}` - Update item (rename, favorite)
+- `PATCH /wardrobe/{id}` - Update item (rename, favourite)
 - `DELETE /wardrobe/{id}` - Delete an item
 
 ### Outfit Generation
@@ -180,16 +124,14 @@ debonair/
 ### Feedback
 - `POST /feedback` - Submit user feedback
 
-For interactive API documentation and testing, visit [http://localhost:8000/docs](http://localhost:8000/docs)
-
 ---
 
 ## 🤝 Author
 
-**Ayooluwa Olotin** - Full-Stack Developer & Designer
+**Ayo Olotin** - Full-Stack Developer & Designer
 
 [![GitHub](https://img.shields.io/badge/GitHub-%40ayoolotin-black?style=for-the-badge&logo=github)](https://github.com/ayoolotin)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Ayooluwa%20Olotin-blue?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ayooluwa-olotin)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Ayo%20Olotin-blue?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ayoolotin)
 
 Feel free to reach out to discuss ideas, ask questions, or collaborate!
 
@@ -197,7 +139,7 @@ Feel free to reach out to discuss ideas, ask questions, or collaborate!
 
 ## 📝 License
 
-This project is **private**. All rights reserved. © 2026 Ayooluwa Olotin
+This project is **private**. All rights reserved. © 2026 Ayo Olotin
 
 ---
 
@@ -206,13 +148,6 @@ This project is **private**. All rights reserved. © 2026 Ayooluwa Olotin
 - [YOLOv8](https://github.com/ultralytics/ultralytics) - State-of-the-art object detection for clothing recognition
 - [FastAPI](https://fastapi.tiangolo.com/) - Modern Python web framework with excellent documentation
 - [Next.js](https://nextjs.org/) - React framework for production-ready applications
-- [shadcn/ui](https://ui.shadcn.com/) - High-quality, accessible React components
 - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [SQLAlchemy](https://www.sqlalchemy.org/) - Powerful ORM for database operations
 
 ---
-
-## 📖 Additional Resources
-
-- **Frontend README**: [frontend/README.md](./frontend/README.md)
-- **Backend README**: [backend/README.md](./backend/README.md)
