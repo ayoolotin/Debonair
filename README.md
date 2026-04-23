@@ -107,25 +107,6 @@ debonair/
 
 ---
 
-## 📡 API Endpoints
-
-### Upload
-- `POST /upload` - Upload and process a clothing image
-
-### Wardrobe Management
-- `GET /wardrobe` - Get all wardrobe items
-- `GET /wardrobe/{id}` - Get a specific wardrobe item
-- `PATCH /wardrobe/{id}` - Update item (rename, favourite)
-- `DELETE /wardrobe/{id}` - Delete an item
-
-### Outfit Generation
-- `POST /outfits/generate` - Generate outfit suggestions
-
-### Feedback
-- `POST /feedback` - Submit user feedback
-
----
-
 ## 🤝 Author
 
 **Ayo Olotin** - Full-Stack Developer & Designer
