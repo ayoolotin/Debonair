@@ -1,4 +1,4 @@
-# 🧥 Debonair
+# Debonair
 
 **AI-Powered Wardrobe Manager with Smart Outfit Generation**
 
