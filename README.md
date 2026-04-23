@@ -95,7 +95,7 @@ debonair/
 
 ### Backend
 - **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (async Python)
-- **Database**: [SQLite](https://www.sqlite.org/) with [SQLAlchemy ORM](https://www.sqlalchemy.org/)
+- **Database**: [SQLite](https://www.sqlite.org/)
 - **Computer Vision**: [YOLOv8](https://github.com/ultralytics/ultralytics) (object detection)
 - **Image Processing**: [OpenCV](https://opencv.org/), [Pillow](https://python-pillow.org/), [scikit-learn](https://scikit-learn.org/)
 - **API**: RESTful with auto-generated interactive documentation
