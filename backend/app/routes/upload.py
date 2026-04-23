@@ -1,6 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pathlib import Path
+import io
 import logging
 from app.database import get_db
 from app.schemas import UploadResponse
@@ -15,6 +16,7 @@ from app.services.image_processor import (
 from app.utils import validate_image_format, generate_filename
 from app.config import settings
 from app import crud
+from PIL import Image
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +40,7 @@ async def upload_clothing_image(
     6. Store in database
     7. Return processed item
     """
-    # Validate file format
+    # Validate file format (extension check)
     if not validate_image_format(file.filename):
         raise HTTPException(
             status_code=400,
@@ -48,9 +50,29 @@ async def upload_clothing_image(
     try:
         # Read file content
         content = await file.read()
-        
-        # Generate temporary path for uploaded file
-        temp_path = settings.upload_dir / f"temp_{file.filename}"
+
+        # H2 — Enforce file size limit BEFORE doing any disk/ML work
+        if len(content) > settings.max_file_size:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File too large. Maximum allowed size is {settings.max_file_size // 1_048_576} MB."
+            )
+
+        # M2 — Validate actual file content is a real image (magic-bytes check)
+        try:
+            img_check = Image.open(io.BytesIO(content))
+            img_check.verify()  # raises if not a valid image
+        except Exception:
+            raise HTTPException(
+                status_code=400,
+                detail="File content is not a valid image."
+            )
+
+        # M1 — Sanitise filename to prevent path traversal
+        safe_name = Path(file.filename).name  # strips any ../ segments
+
+        # Generate temporary path using safe basename only
+        temp_path = settings.upload_dir / f"temp_{safe_name}"
         save_uploaded_file(content, str(temp_path))
         
         logger.info(f"Processing uploaded file: {file.filename}")
@@ -131,9 +153,12 @@ async def upload_clothing_image(
             image_url=f"/uploads/{final_filename}"
         )
         
+    except HTTPException:
+        raise  # re-raise our own HTTP errors as-is
     except Exception as e:
         logger.error(f"Error processing upload: {e}", exc_info=True)
         # Clean up temp file if it exists
-        if temp_path.exists():
+        if 'temp_path' in locals() and temp_path.exists():
             temp_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=500, detail=f"Error processing image: {str(e)}")
+        # H3 — Return a generic message; full detail is in server logs only
+        raise HTTPException(status_code=500, detail="Failed to process the uploaded image. Please try again.")

@@ -91,16 +91,11 @@ class OutfitEngine:
                 combinations_list.append(combo.copy())
                 for outer in outers:
                     combinations_list.append(combo + [outer])
-                for o1, o2 in combinations(outers, 2):
-                    combinations_list.append(combo + [o1, o2])
                 for shoe in shoes[:3]:
                     combinations_list.append(combo + [shoe])
                 for outer in outers:
                     for shoe in shoes[:2]:
                         combinations_list.append(combo + [outer, shoe])
-                for o1, o2 in combinations(outers[:2], 2):
-                    for shoe in shoes[:2]:
-                        combinations_list.append(combo + [o1, o2, shoe])
 
         elif query_item.category == 'bottom':
             for top in tops:
@@ -108,33 +103,23 @@ class OutfitEngine:
                 combinations_list.append(combo.copy())
                 for outer in outers:
                     combinations_list.append(combo + [outer])
-                for o1, o2 in combinations(outers, 2):
-                    combinations_list.append(combo + [o1, o2])
                 for shoe in shoes[:3]:
                     combinations_list.append(combo + [shoe])
                 for outer in outers:
                     for shoe in shoes[:2]:
                         combinations_list.append(combo + [outer, shoe])
-                for o1, o2 in combinations(outers[:2], 2):
-                    for shoe in shoes[:2]:
-                        combinations_list.append(combo + [o1, o2, shoe])
 
         elif query_item.category == 'dress':
-            # Dresses are paired with outers array and shoes array
+            # Dresses are paired with outers and shoes only
             combo = [query_item]
             combinations_list.append(combo.copy())
             for outer in outers:
                 combinations_list.append(combo + [outer])
-            for o1, o2 in combinations(outers, 2):
-                combinations_list.append(combo + [o1, o2])
             for shoe in shoes[:3]:
                 combinations_list.append(combo + [shoe])
             for outer in outers:
                 for shoe in shoes[:2]:
                     combinations_list.append(combo + [outer, shoe])
-            for o1, o2 in combinations(outers[:2], 2):
-                for shoe in shoes[:2]:
-                    combinations_list.append(combo + [o1, o2, shoe])
 
         elif query_item.category == 'outer':
             for top in tops:
@@ -143,19 +128,11 @@ class OutfitEngine:
                     combinations_list.append(combo.copy())
                     for shoe in shoes[:2]:
                         combinations_list.append(combo + [shoe])
-                    for other_outer in outers[:3]:
-                        combinations_list.append(combo + [other_outer])
-                        for shoe in shoes[:2]:
-                            combinations_list.append(combo + [other_outer, shoe])
             for dress in dresses:
                 combo = [dress, query_item]
                 combinations_list.append(combo.copy())
                 for shoe in shoes[:2]:
                     combinations_list.append(combo + [shoe])
-                for other_outer in outers[:3]:
-                    combinations_list.append(combo + [other_outer])
-                    for shoe in shoes[:2]:
-                        combinations_list.append(combo + [other_outer, shoe])
 
         elif query_item.category == 'shoes':
             for top in tops:
@@ -164,15 +141,11 @@ class OutfitEngine:
                     combinations_list.append(combo.copy())
                     for outer in outers[:2]:
                         combinations_list.append(combo + [outer])
-                    for o1, o2 in combinations(outers[:2], 2):
-                        combinations_list.append(combo + [o1, o2])
             for dress in dresses:
                 combo = [dress, query_item]
                 combinations_list.append(combo.copy())
                 for outer in outers[:2]:
                     combinations_list.append(combo + [outer])
-                for o1, o2 in combinations(outers[:2], 2):
-                    combinations_list.append(combo + [o1, o2])
 
         # ── Relaxed fallback ─────────────────────────────────────────────────
         # Used when strict top+bottom rules couldn't be met (e.g. wardrobe
@@ -253,22 +226,14 @@ class OutfitEngine:
         for c in categories:
             cat_counts[c] = cat_counts.get(c, 0) + 1
 
-        # Hard rule: ban duplicate categories, except allow up to 2 outerwear pieces
+        # Hard rule: ban duplicate categories; maximum 1 outerwear piece per outfit
         outer_count = cat_counts.get('outer', 0)
         for c, count in cat_counts.items():
-            if c == 'outer':
-                if count > 2:
-                    return 0.0, ["too_many_outers"]
-            else:
-                if count > 1:
-                    return 0.0, [f"duplicate_category_{c}"]
+            if count > 1:
+                return 0.0, [f"duplicate_category_{c}"]
 
         has_top    = 'top' in categories
         has_bottom = 'bottom' in categories or 'dress' in categories
-
-        # Mandatory base layers when using 2 outerwear items
-        if outer_count == 2 and not ('top' in categories and 'bottom' in categories):
-            return 0.0, ["missing_base_layers_for_multiple_outers"]
 
         # Soft rule: preferred but not blocking (relaxed fallback outfits won't have both)
         if not (has_top and has_bottom):

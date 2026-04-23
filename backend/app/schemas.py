@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
 from datetime import datetime
 
@@ -28,6 +28,13 @@ class WardrobeItemUpdate(BaseModel):
     sub_category: Optional[str] = None
     secondary_color_hex: Optional[str] = None
     tertiary_color_hex: Optional[str] = None
+
+    @field_validator('category')
+    @classmethod
+    def validate_category(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in VALID_CATEGORIES:
+            raise ValueError(f"Invalid category '{v}'. Must be one of: {', '.join(sorted(VALID_CATEGORIES))}")
+        return v
 
 
 class WardrobeItemResponse(WardrobeItemBase):
