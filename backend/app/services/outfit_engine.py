@@ -71,11 +71,8 @@ class OutfitEngine:
         """
         Generate outfit combinations.
 
-        Strict mode: top + bottom mandatory (+ optional outer/shoes).
-        Relaxed fallback: used when the wardrobe lacks the complementary
-        category (e.g. all items are 'top' because the YOLO model couldn't
-        distinguish clothing types).  In that case we pair the query item
-        with up to max_outfits arbitrary neighbours.
+        Strict mode: every outfit requires shoes and either top + bottom or a dress
+        (+ optional outer).
         """
         tops    = [i for i in available_items if i.category == 'top']
         bottoms = [i for i in available_items if i.category == 'bottom']
@@ -87,119 +84,55 @@ class OutfitEngine:
 
         if query_item.category == 'top':
             for bottom in bottoms:
-                combo = [query_item, bottom]
-                combinations_list.append(combo.copy())
-                for outer in outers:
-                    combinations_list.append(combo + [outer])
                 for shoe in shoes[:3]:
-                    combinations_list.append(combo + [shoe])
-                for outer in outers:
-                    for shoe in shoes[:2]:
-                        combinations_list.append(combo + [outer, shoe])
+                    combo = [query_item, bottom, shoe]
+                    combinations_list.append(combo)
+                    for outer in outers:
+                        combinations_list.append(combo + [outer])
 
         elif query_item.category == 'bottom':
             for top in tops:
-                combo = [top, query_item]
-                combinations_list.append(combo.copy())
-                for outer in outers:
-                    combinations_list.append(combo + [outer])
                 for shoe in shoes[:3]:
-                    combinations_list.append(combo + [shoe])
-                for outer in outers:
-                    for shoe in shoes[:2]:
-                        combinations_list.append(combo + [outer, shoe])
+                    combo = [top, query_item, shoe]
+                    combinations_list.append(combo)
+                    for outer in outers:
+                        combinations_list.append(combo + [outer])
 
         elif query_item.category == 'dress':
-            # Dresses are paired with outers and shoes only
-            combo = [query_item]
-            combinations_list.append(combo.copy())
-            for outer in outers:
-                combinations_list.append(combo + [outer])
+            # Dresses are paired with shoes and optional outers
             for shoe in shoes[:3]:
-                combinations_list.append(combo + [shoe])
-            for outer in outers:
-                for shoe in shoes[:2]:
-                    combinations_list.append(combo + [outer, shoe])
+                combo = [query_item, shoe]
+                combinations_list.append(combo)
+                for outer in outers:
+                    combinations_list.append(combo + [outer])
 
         elif query_item.category == 'outer':
             for top in tops:
                 for bottom in bottoms:
-                    combo = [top, bottom, query_item]
-                    combinations_list.append(combo.copy())
                     for shoe in shoes[:2]:
-                        combinations_list.append(combo + [shoe])
+                        combinations_list.append([top, bottom, query_item, shoe])
             for dress in dresses:
-                combo = [dress, query_item]
-                combinations_list.append(combo.copy())
                 for shoe in shoes[:2]:
-                    combinations_list.append(combo + [shoe])
+                    combinations_list.append([dress, query_item, shoe])
 
         elif query_item.category == 'shoes':
             for top in tops:
                 for bottom in bottoms:
                     combo = [top, bottom, query_item]
-                    combinations_list.append(combo.copy())
+                    combinations_list.append(combo)
                     for outer in outers[:2]:
                         combinations_list.append(combo + [outer])
             for dress in dresses:
                 combo = [dress, query_item]
-                combinations_list.append(combo.copy())
+                combinations_list.append(combo)
                 for outer in outers[:2]:
                     combinations_list.append(combo + [outer])
 
-        # ── Relaxed fallback ─────────────────────────────────────────────────
-        # Used when strict top+bottom rules couldn't be met (e.g. wardrobe
-        # has only tops). We still NEVER pair an item with another item of
-        # the same category — a top must go with a bottom/outer/shoes/dress.
         if not combinations_list:
             logger.warning(
-                f"Strict rules produced 0 outfits for category '{query_item.category}'. "
-                "Falling back to cross-category relaxed generation."
+                f"Could not generate complete outfits (top + bottom/dress + shoes) "
+                f"for category '{query_item.category}'."
             )
-
-            # Group available items by category (excluding query item's own category and incompatible types based on dress exclusion)
-            by_cat: dict[str, list] = {}
-            for item in available_items:
-                if item.category != query_item.category:
-                    if query_item.category == 'dress' and item.category in ('top', 'bottom'):
-                        continue # Skip tops and bottoms for dresses
-                    if item.category == 'dress' and query_item.category in ('top', 'bottom'):
-                        continue # Skip dresses for tops and bottoms
-                    by_cat.setdefault(item.category, []).append(item)
-
-            # Complementary priority map: what do we ideally pair with each category?
-            COMPLEMENT_PRIORITY: dict[str, list[str]] = {
-                'top':    ['bottom', 'outer', 'shoes'],
-                'bottom': ['top', 'outer', 'shoes'],
-                'outer':  ['top', 'bottom', 'dress', 'shoes'],
-                'dress':  ['outer', 'shoes'],
-                'shoes':  ['top', 'bottom', 'dress', 'outer'],
-            }
-            priority = COMPLEMENT_PRIORITY.get(query_item.category, list(by_cat.keys()))
-
-            # Build pairs/triples with cross-category partners
-            partners: list = []
-            for cat in priority:
-                partners.extend(by_cat.get(cat, []))
-
-            if not partners:
-                # Absolute last resort: nothing useful found — return empty
-                logger.error("No cross-category items found; cannot generate any outfits.")
-            else:
-                # Pairs: query_item + one partner
-                for partner in partners[:self.max_outfits * 2]:
-                    combinations_list.append([query_item, partner])
-
-                # Triples: query_item + two different-category partners
-                for i, a in enumerate(partners):
-                    for b in partners[i + 1:]:
-                        if a.category != b.category:   # enforce diversity in triple
-                            combinations_list.append([query_item, a, b])
-                        if len(combinations_list) >= self.max_outfits * 6:
-                            break
-                    if len(combinations_list) >= self.max_outfits * 6:
-                        break
-        # ─────────────────────────────────────────────────────────────────────
 
 
         logger.info(f"Generated {len(combinations_list)} raw combinations")
@@ -232,13 +165,14 @@ class OutfitEngine:
             if count > 1:
                 return 0.0, [f"duplicate_category_{c}"]
 
-        has_top    = 'top' in categories
-        has_bottom = 'bottom' in categories or 'dress' in categories
+        has_top = 'top' in categories
+        has_bottom = 'bottom' in categories
+        has_dress = 'dress' in categories
+        has_shoes = 'shoes' in categories
 
-        # Soft rule: preferred but not blocking (relaxed fallback outfits won't have both)
-        if not (has_top and has_bottom):
-            rule_tags.append("relaxed")
-            score = 40.0  # Start lower so strict outfits rank higher
+        # Hard rule: every outfit requires shoes and either top + bottom or a dress
+        if not has_shoes or not ((has_top and has_bottom) or has_dress):
+            return 0.0, ["incomplete_outfit"]
         
         if outer_count >= 1:
             rule_tags.append("layered")

@@ -120,7 +120,7 @@ def generate_outfits(
     if not outfit_combinations:
         raise HTTPException(
             status_code=400,
-            detail="Could not generate outfits for this item. Try adding more clothing to your wardrobe."
+            detail="Could not generate outfits for this item. Every outfit requires at least a top, a bottom (or dress), and shoes—try adding the missing categories to your wardrobe."
         )
 
     

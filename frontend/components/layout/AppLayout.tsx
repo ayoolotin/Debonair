@@ -8,10 +8,20 @@ import { OnboardingWidget } from "@/components/common/OnboardingWidget"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
+    { href: "/", label: "Home" },
     { href: "/wardrobe", label: "Wardrobe" },
     { href: "/outfits", label: "Outfits" },
     { href: "/upload", label: "Upload" },
+    { href: "/faq", label: "FAQ" },
     { href: "/about", label: "About" },
+]
+
+const footerLinks = [
+    { href: "/", label: "Home" },
+    { href: "/faq", label: "FAQ" },
+    { href: "/about", label: "About" },
+    { href: "/privacy", label: "Privacy Policy" },
+    { href: "/terms", label: "Terms of Service" },
 ]
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +32,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container flex h-24 items-center justify-between px-8">
                     <div className="flex items-center gap-8">
-                        <Link href="/wardrobe" className="flex items-center space-x-2">
+                        <Link href="/" className="flex items-center space-x-2">
                             <h1 className="text-2xl font-heading font-bold tracking-tight">
                                 debonair
                             </h1>
@@ -60,6 +70,26 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <main className="flex-1">
                 {children}
             </main>
+
+            <footer className="border-t bg-background">
+                <div className="container flex flex-col sm:flex-row items-center justify-between gap-4 py-6 px-8 text-sm text-muted-foreground">
+                    <p>© {new Date().getFullYear()} debonair. All rights reserved.</p>
+                    <nav className="flex flex-wrap items-center gap-6">
+                        {footerLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className={cn(
+                                    "transition-colors hover:text-foreground",
+                                    pathname === link.href && "text-foreground font-medium"
+                                )}
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                    </nav>
+                </div>
+            </footer>
 
             <OnboardingWidget />
         </div>
