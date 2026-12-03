@@ -15,11 +15,35 @@ import {
 } from "@/lib/api"
 import Link from "next/link"
 
+type CategoryFilter = "all" | "top" | "bottom" | "shoes" | "outerwear" | "other"
+
+const CATEGORY_SECTIONS: { id: CategoryFilter; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "top", label: "Top" },
+    { id: "bottom", label: "Bottom" },
+    { id: "shoes", label: "Shoes" },
+    { id: "outerwear", label: "Outerwear" },
+    { id: "other", label: "Other" },
+]
+
+function matchesSection(category: string, section: CategoryFilter): boolean {
+    if (section === "all") return true
+    const normalized = category.trim().toLowerCase()
+    if (section === "outerwear") {
+        return normalized === "outer" || normalized === "outerwear"
+    }
+    if (section === "other") {
+        return !["top", "bottom", "shoes", "outer", "outerwear"].includes(normalized)
+    }
+    return normalized === section
+}
+
 export function WardrobePage() {
     const router = useRouter()
     const [isLoading, setIsLoading] = useState(true)
     const [hasError, setHasError] = useState(false)
     const [items, setItems] = useState<WardrobeCardProps[]>([])
+    const [selectedSection, setSelectedSection] = useState<CategoryFilter>("all")
 
     // ── Fetch wardrobe ────────────────────────────────────────
     const loadWardrobe = useCallback(async () => {
@@ -168,6 +192,10 @@ export function WardrobePage() {
         onChangeColors: (p: string, s?: string, t?: string) => handleChangeColors(item.id!, p, s, t),
     }))
 
+    const filteredItems = itemsWithHandlers.filter((item) =>
+        matchesSection(item.category ?? "", selectedSection)
+    )
+
     const isEmpty = items.length === 0 && !isLoading
 
     // ── Render: error ─────────────────────────────────────────
@@ -215,11 +243,13 @@ export function WardrobePage() {
     // ── Render: populated ─────────────────────────────────────
     return (
         <div className="container py-12 px-8">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-6">
                 <div>
                     <h1 className="text-3xl font-heading font-bold mb-2">Wardrobe</h1>
                     <p className="text-muted-foreground">
-                        {items.length} {items.length === 1 ? "item" : "items"}
+                        {selectedSection === "all"
+                            ? `${items.length} ${items.length === 1 ? "item" : "items"}`
+                            : `${filteredItems.length} of ${items.length} ${items.length === 1 ? "item" : "items"}`}
                     </p>
                 </div>
                 <Link href="/upload">
@@ -230,7 +260,59 @@ export function WardrobePage() {
                 </Link>
             </div>
 
-            <WardrobeGrid items={itemsWithHandlers} isLoading={isLoading} />
+            <div className="flex flex-wrap items-center gap-2 mb-8" role="group" aria-label="Filter wardrobe by category">
+                {CATEGORY_SECTIONS.map((section) => {
+                    const count = items.filter((item) =>
+                        matchesSection(item.category ?? "", section.id)
+                    ).length
+                    const isActive = selectedSection === section.id
+                    return (
+                        <Button
+                            key={section.id}
+                            type="button"
+                            variant={isActive ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedSection(section.id)}
+                            aria-pressed={isActive}
+                            className="gap-1.5"
+                        >
+                            <span>{section.label}</span>
+                            {!isLoading && (
+                                <span
+                                    className={
+                                        isActive
+                                            ? "text-xs opacity-80"
+                                            : "text-xs text-muted-foreground"
+                                    }
+                                >
+                                    ({count})
+                                </span>
+                            )}
+                        </Button>
+                    )
+                })}
+            </div>
+
+            {!isLoading && filteredItems.length === 0 ? (
+                <div className="flex flex-col items-center justify-center min-h-[280px] text-center border rounded-lg bg-muted/10 p-8">
+                    <h2 className="text-lg font-semibold mb-1">
+                        No items in {CATEGORY_SECTIONS.find((s) => s.id === selectedSection)?.label}
+                    </h2>
+                    <p className="text-sm text-muted-foreground mb-4">
+                        Try another section or upload new clothing items.
+                    </p>
+                    <div className="flex gap-3">
+                        <Button variant="outline" size="sm" onClick={() => setSelectedSection("all")}>
+                            Show all items
+                        </Button>
+                        <Link href="/upload">
+                            <Button size="sm">Add items</Button>
+                        </Link>
+                    </div>
+                </div>
+            ) : (
+                <WardrobeGrid items={filteredItems} isLoading={isLoading} />
+            )}
         </div>
     )
 }
