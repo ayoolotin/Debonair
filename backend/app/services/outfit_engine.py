@@ -3,6 +3,7 @@ from itertools import combinations
 from app.models import WardrobeItem
 from app.utils import color_distance
 from app.config import settings
+import hashlib
 import logging
 import json
 
@@ -288,66 +289,126 @@ class OutfitEngine:
                 best_name = name
         return best_name
 
+    _HARMONIOUS_CLAUSES = [
+        "The tones sit cleanly together for a cohesive, intentional finish.",
+        "Its complementary palette keeps the whole look feeling pulled together.",
+        "Well-aligned shades give this pairing an understated, polished feel.",
+        "The colours flow naturally from top to toe without competing for attention.",
+        "A balanced colour palette ties every piece together effortlessly.",
+    ]
+
+    _CONTRASTING_CLAUSES = [
+        "High-contrast tones give the outfit energy and visual punch.",
+        "The interplay between shades creates a bold, modern edge.",
+        "Contrasting colours make each piece stand out without overwhelming the look.",
+        "A striking mix of shades adds character and depth to the silhouette.",
+        "Sharp colour contrast keeps this pairing lively and eye-catching.",
+    ]
+
+    _LAYERED_CLOSINGS = [
+        "Ideal for transitional weather when an extra layer pulls everything together.",
+        "The outer layer adds structure and dimension to the base pairing.",
+        "Great for cooler days or breezy evenings where layering shines.",
+        "A versatile layered look that transitions easily from day to evening.",
+    ]
+
+    _COMPLETE_CLOSINGS = [
+        "Ready to wear straight out of the closet—nothing else needed.",
+        "A well-rounded head-to-toe look for busy mornings.",
+        "Clean, complete, and easy to dress up or down.",
+        "Effortlessly put-together for daily errands, work, or casual plans.",
+    ]
+
+    _GENERAL_CLOSINGS = [
+        "Easy to wear and simple to accessorize.",
+        "A dependable go-to combination from your wardrobe.",
+        "Balanced, wearable, and ready for the day.",
+        "A fresh way to remix staples you already own.",
+    ]
+
+    _OPENING_TEMPLATES = [
+        "Build your look around {items}.",
+        "This combination brings together {items}.",
+        "Style {items} together for a sharp, put-together silhouette.",
+        "A fresh pairing featuring {items}.",
+        "Pull on {items} for an easy, well-balanced look.",
+        "Anchor your day with {items}.",
+        "This lineup combines {items}.",
+        "Pair {items} for an effortless everyday rotation.",
+    ]
+
+    _TITLE_SUFFIXES = ["Look", "Edit", "Pairing", "Ensemble", "Rotation"]
+
+    def _outfit_seed(self, outfit_items: List[WardrobeItem]) -> int:
+        """Return a deterministic integer seed for an outfit's item set."""
+        key = "|".join(sorted(f"{getattr(i, 'id', '')}:{i.name}" for i in outfit_items))
+        return int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16)
+
+    def _format_item_phrase(self, item: WardrobeItem) -> str:
+        """Format a single item with natural article/pluralization."""
+        colour = self._closest_colour_name(item.color_hex)
+        if getattr(item, "sub_category", None):
+            type_label = item.sub_category
+        else:
+            type_label = self._CATEGORY_LABELS.get(item.category.lower(), item.category.lower())
+
+        lower_label = type_label.lower()
+        is_plural = (
+            item.category.lower() == "shoes"
+            or lower_label.endswith("shoes")
+            or lower_label.endswith("sneakers")
+            or lower_label.endswith("boots")
+            or lower_label.endswith("jeans")
+            or lower_label.endswith("trousers")
+            or lower_label.endswith("pants")
+            or lower_label.endswith("shorts")
+        )
+        if is_plural:
+            return f"{colour} {type_label} ('{item.name}')"
+        article = "an" if colour[0].lower() in "aeiou" else "a"
+        return f"{article} {colour} {type_label} ('{item.name}')"
+
     def generate_outfit_description(
         self,
         outfit_items: List[WardrobeItem],
         rule_tags: List[str]
     ) -> str:
-        """Generate a detailed, human-readable description for an outfit."""
+        """Generate a detailed, varied, human-readable description for an outfit."""
         if not outfit_items:
             return "An outfit combination."
 
-        # ── Build per-item phrases ────────────────────────────────
-        item_phrases = []
-        for item in outfit_items:
-            colour = self._closest_colour_name(item.color_hex)
-            # Prefer the specific sub-category (e.g. "t-shirt") over the
-            # generic category label (e.g. "top")
-            if getattr(item, "sub_category", None):
-                type_label = item.sub_category
-            else:
-                type_label = self._CATEGORY_LABELS.get(item.category.lower(), item.category.lower())
-            # e.g. "a navy t-shirt ('Linen Shirt')"
-            item_phrases.append(f"a {colour} {type_label} ('{item.name}')")
+        seed = self._outfit_seed(outfit_items)
+        item_phrases = [self._format_item_phrase(item) for item in outfit_items]
 
-        # ── Build the item list sentence ───────────────────────────
         if len(item_phrases) == 1:
             item_sentence = item_phrases[0]
         elif len(item_phrases) == 2:
-            item_sentence = f"{item_phrases[0]} paired with {item_phrases[1]}"
+            item_sentence = f"{item_phrases[0]} and {item_phrases[1]}"
         else:
-            item_sentence = (
-                ", ".join(item_phrases[:-1])
-                + f", and {item_phrases[-1]}"
-            )
+            item_sentence = ", ".join(item_phrases[:-1]) + f", and {item_phrases[-1]}"
 
-        # ── Colour-harmony clause ─────────────────────────────────
+        opening = self._OPENING_TEMPLATES[seed % len(self._OPENING_TEMPLATES)].format(
+            items=item_sentence
+        )
+
         if "harmonious" in rule_tags:
-            harmony_clause = "The colours blend harmoniously for a cohesive look."
+            harmony_clause = self._HARMONIOUS_CLAUSES[(seed >> 3) % len(self._HARMONIOUS_CLAUSES)]
         elif "contrasting" in rule_tags:
-            harmony_clause = "The colours create a bold, eye-catching contrast."
+            harmony_clause = self._CONTRASTING_CLAUSES[(seed >> 3) % len(self._CONTRASTING_CLAUSES)]
         else:
             harmony_clause = ""
 
-        # ── Style / structure vibe ─────────────────────────────────
-        vibe_parts = []
         if "layered" in rule_tags:
-            vibe_parts.append("layered")
-        if "complete" in rule_tags:
-            vibe_parts.append("complete")
-        if "relaxed" in rule_tags:
-            vibe_parts.append("relaxed")
-
-        if vibe_parts:
-            vibe_clause = f"A {', '.join(vibe_parts)} outfit."
+            closing = self._LAYERED_CLOSINGS[(seed >> 6) % len(self._LAYERED_CLOSINGS)]
+        elif "complete" in rule_tags:
+            closing = self._COMPLETE_CLOSINGS[(seed >> 6) % len(self._COMPLETE_CLOSINGS)]
         else:
-            vibe_clause = "A stylish combination."
+            closing = self._GENERAL_CLOSINGS[(seed >> 6) % len(self._GENERAL_CLOSINGS)]
 
-        # ── Assemble final description ─────────────────────────────
-        parts = [f"This outfit features {item_sentence}."]
+        parts = [opening]
         if harmony_clause:
             parts.append(harmony_clause)
-        parts.append(vibe_clause)
+        parts.append(closing)
 
         return " ".join(parts)
 
@@ -356,32 +417,30 @@ class OutfitEngine:
         outfit_items: List[WardrobeItem],
         rule_tags: List[str]
     ) -> str:
-        """Generate a short title for an outfit."""
+        """Generate a short, varied title for an outfit."""
         if not outfit_items:
             return "Outfit Combination"
-        
-        # Find the primary item (outer if exists, else dress, else top, else bottom)
+
+        seed = self._outfit_seed(outfit_items)
         categories = {item.category: item for item in outfit_items}
-        
-        primary_item = None
-        if 'outer' in categories:
-            primary_item = categories['outer']
-        elif 'dress' in categories:
-            primary_item = categories['dress']
-        elif 'top' in categories:
-            primary_item = categories['top']
-        elif 'bottom' in categories:
-            primary_item = categories['bottom']
-        else:
-            primary_item = outfit_items[0]
-            
+
+        primary_item = (
+            categories.get("outer")
+            or categories.get("dress")
+            or categories.get("top")
+            or categories.get("bottom")
+            or outfit_items[0]
+        )
+
         colour = self._closest_colour_name(primary_item.color_hex).title()
-        
+
         if getattr(primary_item, "sub_category", None):
             type_label = primary_item.sub_category.title()
         else:
-            type_label = self._CATEGORY_LABELS.get(primary_item.category.lower(), primary_item.category.lower()).title()
-            
+            type_label = self._CATEGORY_LABELS.get(
+                primary_item.category.lower(), primary_item.category.lower()
+            ).title()
+
         vibe = ""
         if "layered" in rule_tags:
             vibe = "Layered "
@@ -391,8 +450,9 @@ class OutfitEngine:
             vibe = "Bold "
         elif "relaxed" in rule_tags:
             vibe = "Relaxed "
-            
-        return f"{vibe}{colour} {type_label} Look"
+
+        suffix = self._TITLE_SUFFIXES[(seed >> 9) % len(self._TITLE_SUFFIXES)]
+        return f"{vibe}{colour} {type_label} {suffix}"
 
 
 # Global outfit engine instance
