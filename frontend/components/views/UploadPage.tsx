@@ -117,7 +117,7 @@ export function UploadPage() {
     return (
         <div className="container py-12 px-8 max-w-4xl">
             <div className="mb-8">
-                <h1 className="text-3xl font-heading font-bold mb-2">Upload items</h1>
+                <h1 className="text-3xl font-medium tracking-tight mb-2">Upload items</h1>
                 <p className="text-muted-foreground">
                     Use clear photos with good lighting, one item per photo
                 </p>

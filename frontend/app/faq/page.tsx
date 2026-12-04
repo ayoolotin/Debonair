@@ -41,7 +41,7 @@ export default function FAQPage() {
         <AppLayout>
             <div className="container py-12 px-8 max-w-4xl space-y-10">
                 <div className="space-y-3">
-                    <h1 className="text-3xl font-heading font-bold">Frequently Asked Questions</h1>
+                    <h1 className="text-3xl font-medium tracking-tight">Frequently Asked Questions</h1>
                     <p className="text-muted-foreground">
                         Answers to common questions about uploading clothes, generating outfits, and how debonair works.
                     </p>

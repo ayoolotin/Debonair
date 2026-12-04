@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useSearchParams } from "next/navigation"
-import { ArrowLeft, Loader2, Trash2, Maximize2 } from "lucide-react"
+import { ArrowLeft, Loader2, Trash2, Maximize2, Layers, Shirt, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { OutfitCarousel, type OutfitSlidePropsWithId } from "@/components/common/OutfitCarousel"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
@@ -110,7 +110,7 @@ export function OutfitsPage() {
                     </Button>
                 </Link>
                 <div className="flex items-center justify-between">
-                    <h1 className="text-3xl font-heading font-bold">Outfits</h1>
+                    <h1 className="text-3xl font-medium tracking-tight">Outfits</h1>
                 </div>
             </div>
 
@@ -127,13 +127,15 @@ export function OutfitsPage() {
                             <p className="text-muted-foreground">Loading your outfits...</p>
                         </div>
                     ) : savedOutfits.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center border rounded-lg bg-muted/10">
-                            <div className="mb-6 text-6xl">✨</div>
-                            <h2 className="text-2xl font-heading font-bold mb-2">
+                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center rounded-xl border bg-card p-8">
+                            <div className="mb-5 h-14 w-14 rounded-xl border bg-background flex items-center justify-center">
+                                <Layers className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
+                            </div>
+                            <h2 className="text-xl font-medium tracking-tight mb-2">
                                 No outfits saved yet
                             </h2>
-                            <p className="text-muted-foreground mb-6 max-w-md">
-                                Head to your Wardrobe, click the sparkles icon on an item, and generate your first outfit.
+                            <p className="text-sm text-muted-foreground mb-6 max-w-md">
+                                Head to your Wardrobe, select an item, and generate your first outfit.
                             </p>
                             <Link href="/wardrobe">
                                 <Button>Go to wardrobe</Button>
@@ -206,31 +208,35 @@ export function OutfitsPage() {
 
                 <TabsContent value="generate" className="space-y-4">
                     {!itemId ? (
-                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center border rounded-lg bg-muted/10">
-                            <div className="mb-6 text-6xl">👕</div>
-                            <h2 className="text-2xl font-heading font-bold mb-2">
+                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center rounded-xl border bg-card p-8">
+                            <div className="mb-5 h-14 w-14 rounded-xl border bg-background flex items-center justify-center">
+                                <Shirt className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
+                            </div>
+                            <h2 className="text-xl font-medium tracking-tight mb-2">
                                 Choose an item to generate outfits
                             </h2>
-                            <p className="text-muted-foreground mb-6 max-w-md">
-                                Select a clothing item from your wardrobe to see outfit suggestions
+                            <p className="text-sm text-muted-foreground mb-6 max-w-md">
+                                Select a clothing item from your wardrobe to see outfit suggestions.
                             </p>
                             <Link href="/wardrobe">
                                 <Button>Go to wardrobe</Button>
                             </Link>
                         </div>
                     ) : isLoading ? (
-                        <div className="flex flex-col items-center justify-center min-h-[400px] border rounded-lg bg-muted/10">
-                            <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-                            <p className="text-muted-foreground">Creating outfits...</p>
+                        <div className="flex flex-col items-center justify-center min-h-[400px] rounded-xl border bg-card">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" strokeWidth={1.5} />
+                            <p className="text-sm text-muted-foreground">Creating outfits...</p>
                         </div>
                     ) : hasError || !queryItem ? (
-                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center border rounded-lg bg-muted/10">
-                            <div className="mb-6 text-6xl">😕</div>
-                            <h2 className="text-2xl font-heading font-bold mb-2">
-                                Couldn't generate outfits
+                        <div className="flex flex-col items-center justify-center min-h-[400px] text-center rounded-xl border bg-card p-8">
+                            <div className="mb-5 h-14 w-14 rounded-xl border bg-background flex items-center justify-center">
+                                <AlertCircle className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
+                            </div>
+                            <h2 className="text-xl font-medium tracking-tight mb-2">
+                                Couldn&apos;t generate outfits
                             </h2>
-                            <p className="text-muted-foreground mb-6 max-w-md">
-                                Make sure you have at least 3 items in your wardrobe to generate outfit suggestions.
+                            <p className="text-sm text-muted-foreground mb-6 max-w-md">
+                                Make sure your wardrobe has at least a top, a bottom (or dress), and shoes.
                             </p>
                             <Link href="/wardrobe">
                                 <Button>Back to wardrobe</Button>

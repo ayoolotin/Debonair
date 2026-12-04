@@ -38,7 +38,7 @@ export default function TermsOfServicePage() {
         <AppLayout>
             <div className="container py-12 px-8 max-w-4xl space-y-8">
                 <div className="space-y-2">
-                    <h1 className="text-3xl font-heading font-bold">Terms of Service</h1>
+                    <h1 className="text-3xl font-medium tracking-tight">Terms of Service</h1>
                     <p className="text-sm text-muted-foreground">
                         Last updated: December 2026
                     </p>

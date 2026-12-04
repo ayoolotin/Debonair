@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { Plus, AlertCircle } from "lucide-react"
+import { Plus, AlertCircle, Shirt } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { WardrobeGrid } from "@/components/common/WardrobeGrid"
 import { WardrobeCardProps } from "@/components/common/WardrobeCard"
@@ -221,8 +221,10 @@ export function WardrobePage() {
         return (
             <div className="container py-12 px-8">
                 <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
-                    <div className="mb-6 text-6xl">👔</div>
-                    <h2 className="text-2xl font-heading font-bold mb-2">
+                    <div className="mb-5 h-14 w-14 rounded-xl border bg-card flex items-center justify-center">
+                        <Shirt className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
+                    </div>
+                    <h2 className="text-2xl font-medium tracking-tight mb-2">
                         Your wardrobe is empty
                     </h2>
                     <p className="text-muted-foreground mb-6 max-w-md">
@@ -245,8 +247,8 @@ export function WardrobePage() {
         <div className="container py-12 px-8">
             <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h1 className="text-3xl font-heading font-bold mb-2">Wardrobe</h1>
-                    <p className="text-muted-foreground">
+                    <h1 className="text-3xl font-medium tracking-tight mb-1">Wardrobe</h1>
+                    <p className="text-sm text-muted-foreground tabular-nums">
                         {selectedSection === "all"
                             ? `${items.length} ${items.length === 1 ? "item" : "items"}`
                             : `${filteredItems.length} of ${items.length} ${items.length === 1 ? "item" : "items"}`}

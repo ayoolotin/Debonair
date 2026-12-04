@@ -59,8 +59,12 @@ const config = {
                 sm: "calc(var(--radius) - 4px)",
             },
             fontFamily: {
-                sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-                heading: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+                heading: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+                display: ['var(--font-display)', 'Georgia', 'serif'],
+            },
+            transitionTimingFunction: {
+                smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
             },
             keyframes: {
                 "accordion-down": {

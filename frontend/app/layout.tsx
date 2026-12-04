@@ -1,16 +1,23 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { DM_Sans, Newsreader } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/common/ThemeProvider"
 
-const inter = Inter({
+const dmSans = DM_Sans({
     subsets: ["latin"],
-    variable: "--font-inter",
+    weight: ["400", "500", "600"],
+    variable: "--font-sans",
+})
+
+const newsreader = Newsreader({
+    subsets: ["latin"],
+    weight: ["400", "500"],
+    variable: "--font-display",
 })
 
 export const metadata: Metadata = {
-    title: "debonair - Your Wardrobe Manager",
-    description: "A minimalist, utility-focused wardrobe management tool",
+    title: "debonair — Wardrobe & Outfit Planner",
+    description: "Organize your wardrobe locally and build complete, color-matched outfits.",
 }
 
 export default function RootLayout({
@@ -20,7 +27,7 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={`${inter.variable} font-sans antialiased`} style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
+            <body className={`${dmSans.variable} ${newsreader.variable} font-sans antialiased`}>
                 <ThemeProvider>
                     {children}
                 </ThemeProvider>

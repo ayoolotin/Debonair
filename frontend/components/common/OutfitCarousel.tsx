@@ -89,7 +89,7 @@ export function OutfitCarousel({ outfits, onOutfitSaved }: OutfitCarouselProps) 
                     <button
                         key={index}
                         onClick={() => setCurrentIndex(index)}
-                        className={`h-2 rounded-full transition-all ${index === currentIndex
+                        className={`h-2 rounded-full transition-[background-color,width] duration-150 ease-smooth ${index === currentIndex
                             ? "w-8 bg-primary"
                             : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
                             }`}

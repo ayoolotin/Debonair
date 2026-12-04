@@ -63,7 +63,7 @@ export function UploadQueueItem({
     return (
         <div
             className={cn(
-                "flex items-center gap-4 p-4 rounded-lg border transition-all",
+                "flex items-center gap-4 p-4 rounded-xl border transition-[background-color,border-color] duration-150 ease-smooth",
                 status === "error" && "upload-error",
                 status === "success" && "bg-success/5 border-success/30",
                 status === "processing" && "bg-muted/30"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { ChevronDown, ChevronUp, CheckSquare, Square } from "lucide-react"
+import { ChevronDown, ChevronUp, CheckSquare, Square, X } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { getWardrobeItems, getImageUrl } from "@/lib/api"
 
@@ -74,31 +74,32 @@ export function OnboardingWidget() {
                     className="w-full p-4 text-left hover:bg-accent/50 transition-colors"
                 >
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-semibold">Getting Started</span>
+                        <span className="text-sm font-medium">Getting Started</span>
                         <div className="flex items-center gap-1">
                             <button
-                                className="text-muted-foreground hover:text-foreground text-xs px-1"
+                                className="text-muted-foreground hover:text-foreground p-1 rounded"
                                 title="Dismiss"
+                                aria-label="Dismiss getting started"
                                 onClick={(e) => { e.stopPropagation(); setIsVisible(false) }}
                             >
-                                ✕
+                                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                             </button>
                             {isExpanded
-                                ? <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                                : <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                ? <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                : <ChevronUp className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                             }
                         </div>
                     </div>
 
                     {/* Progress bar */}
                     <div className="flex items-center gap-2">
-                        <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-primary transition-all duration-500"
+                                className="h-full bg-primary transition-[width] duration-300 ease-smooth"
                                 style={{ width: `${pct}%` }}
                             />
                         </div>
-                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
                             {completed}/{total}
                         </span>
                     </div>

@@ -54,9 +54,9 @@ export function UploadDropzone({ onFilesSelected }: UploadDropzoneProps) {
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             className={cn(
-                "relative border-2 border-dashed rounded-lg p-12 transition-all duration-200",
+                "relative border-2 border-dashed rounded-xl p-12 transition-[border-color,background-color] duration-150 ease-smooth",
                 isDragging
-                    ? "border-primary bg-primary/5 scale-[1.02]"
+                    ? "border-primary bg-primary/5"
                     : "border-muted-foreground/25 bg-muted/20 hover:border-muted-foreground/40"
             )}
         >

@@ -39,7 +39,7 @@ export default function Settings() {
     return (
         <AppLayout>
             <div className="container py-12 px-8 max-w-2xl">
-                <h1 className="text-3xl font-heading font-bold mb-2">Settings</h1>
+                <h1 className="text-3xl font-medium tracking-tight mb-2">Settings</h1>
                 <p className="text-muted-foreground mb-10">Customize your debonair experience.</p>
 
                 {/* ── Appearance ─────────────────────────────────────── */}

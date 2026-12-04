@@ -1,141 +1,146 @@
 import Link from "next/link"
-import { ArrowRight, Camera, Layers, Lock, Shirt, Sparkles, Upload } from "lucide-react"
+import { ArrowRight, Lock, Upload } from "lucide-react"
 import { AppLayout } from "@/components/layout/AppLayout"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 
-const features = [
-    {
-        icon: Camera,
-        title: "Automatic Recognition",
-        description:
-            "Upload photos of your clothes and let computer vision detect categories and extract dominant colors automatically.",
-    },
-    {
-        icon: Shirt,
-        title: "Organized Wardrobe",
-        description:
-            "Browse your entire closet in a clean, filterable grid. Rename items, favorite staples, and keep everything tidy.",
-    },
-    {
-        icon: Sparkles,
-        title: "Complete Outfit Ideas",
-        description:
-            "Generate color-harmonious outfits built around any piece—complete with a top, bottom, and shoes at minimum.",
-    },
+const sampleLook = [
+    { name: "Oatmeal Linen Shirt", category: "Top", swatch: "#dfd3c3" },
+    { name: "Charcoal Pleated Trouser", category: "Bottom", swatch: "#2f2e2c" },
+    { name: "White Leather Sneaker", category: "Shoes", swatch: "#f2efe9" },
 ]
 
-const steps = [
+const workflow = [
     {
-        step: "01",
-        title: "Upload your items",
-        description: "Drag and drop photos of tops, bottoms, dresses, outerwear, and shoes.",
+        index: "01",
+        title: "Upload your pieces",
+        description: "Drop photos of tops, bottoms, dresses, outerwear, and shoes from your device.",
     },
     {
-        step: "02",
-        title: "Pick a starting piece",
-        description: "Select any item in your wardrobe and click the sparkles icon to style around it.",
+        index: "02",
+        title: "Automatic tagging",
+        description: "Each garment is categorized and mapped to its dominant color palette locally.",
     },
     {
-        step: "03",
-        title: "Save your favorites",
-        description: "Swipe through curated outfit combinations, rate them, and save looks for later.",
+        index: "03",
+        title: "Complete outfits",
+        description: "Pair any piece with color-matched items—always including a top, bottom, and shoes.",
     },
 ]
 
 export default function Home() {
     return (
         <AppLayout>
-            <div className="container px-8 py-16 max-w-6xl space-y-24">
-                {/* Hero Section */}
-                <section className="text-center max-w-3xl mx-auto space-y-6 pt-4">
-                    <Badge variant="secondary" className="px-3 py-1 text-xs font-medium">
-                        Privacy-First AI Wardrobe Manager
-                    </Badge>
-                    <h1 className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-foreground">
-                        Wear more of what you already own.
-                    </h1>
-                    <p className="text-lg text-muted-foreground leading-relaxed">
-                        debonair organizes your closet locally and pairs your clothes into
-                        color-harmonious outfits—helping you get dressed faster with less guesswork.
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-                        <Link href="/wardrobe">
-                            <Button size="lg" className="gap-2">
-                                Open Wardrobe
-                                <ArrowRight className="h-4 w-4" />
-                            </Button>
-                        </Link>
-                        <Link href="/upload">
-                            <Button size="lg" variant="outline" className="gap-2">
-                                <Upload className="h-4 w-4" />
-                                Upload Items
-                            </Button>
-                        </Link>
-                        <Link href="/outfits">
-                            <Button size="lg" variant="ghost" className="gap-2">
-                                <Layers className="h-4 w-4" />
-                                View Outfits
-                            </Button>
-                        </Link>
-                    </div>
-                </section>
-
-                {/* Features Section */}
-                <section className="space-y-8">
-                    <div className="text-center max-w-2xl mx-auto space-y-2">
-                        <h2 className="text-2xl sm:text-3xl font-heading font-bold">
-                            Built for effortless daily styling
-                        </h2>
-                        <p className="text-muted-foreground">
-                            Everything you need to digitize your wardrobe and discover new combinations.
+            <div className="container px-6 lg:px-8 py-12 lg:py-20 max-w-6xl space-y-20">
+                {/* Asymmetric Split Hero */}
+                <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                    <div className="lg:col-span-7 space-y-6">
+                        <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-[-0.02em] leading-[1.08] text-foreground">
+                            Wear more of the wardrobe you already own
+                        </h1>
+                        <p className="text-base sm:text-lg text-muted-foreground max-w-lg leading-relaxed">
+                            Catalog your clothes on your own machine and build color-matched
+                            outfits around any piece in seconds.
                         </p>
+                        <div className="flex flex-wrap items-center gap-3 pt-2">
+                            <Link href="/wardrobe">
+                                <Button size="lg" className="gap-2">
+                                    Open wardrobe
+                                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                                </Button>
+                            </Link>
+                            <Link href="/upload">
+                                <Button size="lg" variant="outline" className="gap-2">
+                                    <Upload className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                    Upload items
+                                </Button>
+                            </Link>
+                        </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {features.map((feature) => {
-                            const Icon = feature.icon
-                            return (
-                                <Card key={feature.title} className="bg-card">
-                                    <CardHeader className="space-y-3">
-                                        <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                            <Icon className="h-5 w-5" />
+
+                    {/* Product Preview Moment: Sample Outfit Card */}
+                    <div className="lg:col-span-5">
+                        <div className="rounded-2xl border bg-card p-6 space-y-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                            <div className="flex items-center justify-between border-b pb-4">
+                                <div>
+                                    <p className="text-sm font-medium text-foreground">
+                                        Daily pairing
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Balanced neutral palette
+                                    </p>
+                                </div>
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                    3 pieces
+                                </span>
+                            </div>
+
+                            <div className="space-y-2">
+                                {sampleLook.map((piece) => (
+                                    <div
+                                        key={piece.name}
+                                        className="flex items-center justify-between rounded-xl border bg-background px-4 py-3"
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span
+                                                className="h-3.5 w-3.5 rounded-full border border-foreground/15 shrink-0"
+                                                style={{ backgroundColor: piece.swatch }}
+                                                aria-hidden="true"
+                                            />
+                                            <span className="text-sm font-medium text-foreground">
+                                                {piece.name}
+                                            </span>
                                         </div>
-                                        <CardTitle className="text-lg">{feature.title}</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <p className="text-sm text-muted-foreground leading-relaxed">
-                                            {feature.description}
-                                        </p>
-                                    </CardContent>
-                                </Card>
-                            )
-                        })}
+                                        <span className="text-xs text-muted-foreground">
+                                            {piece.category}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
+                                <span className="flex items-center gap-2">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+                                    Color harmony match
+                                </span>
+                                <Link href="/outfits" className="text-foreground hover:text-primary transition-colors">
+                                    View outfits
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
-                {/* How It Works Section */}
-                <section className="rounded-xl border bg-card p-8 sm:p-10 space-y-8">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Workflow Strip */}
+                <section className="border-t pt-12 space-y-8">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div className="space-y-1">
-                            <h2 className="text-2xl font-heading font-bold">How it works</h2>
+                            <h2 className="text-2xl font-medium tracking-tight text-foreground">
+                                From closet photo to complete outfit
+                            </h2>
                             <p className="text-sm text-muted-foreground">
-                                From closet photo to complete outfit in three simple steps.
+                                Three steps with no cloud lock-in.
                             </p>
                         </div>
-                        <Link href="/faq">
-                            <Button variant="outline" size="sm">
-                                Read the FAQ
-                            </Button>
+                        <Link
+                            href="/faq"
+                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            Read the FAQ
                         </Link>
                     </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {steps.map((item) => (
-                            <div key={item.step} className="space-y-2">
-                                <span className="text-xs font-semibold tracking-wider text-primary">
-                                    STEP {item.step}
+                        {workflow.map((item) => (
+                            <div
+                                key={item.index}
+                                className="rounded-xl border bg-card p-6 space-y-3"
+                            >
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                    {item.index}
                                 </span>
-                                <h3 className="font-semibold text-base">{item.title}</h3>
+                                <h3 className="text-base font-medium text-foreground">
+                                    {item.title}
+                                </h3>
                                 <p className="text-sm text-muted-foreground leading-relaxed">
                                     {item.description}
                                 </p>
@@ -144,24 +149,19 @@ export default function Home() {
                     </div>
                 </section>
 
-                {/* Local-First Callout */}
-                <section className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 rounded-xl border bg-muted/40 p-6 sm:p-8">
-                    <div className="flex items-start gap-4">
-                        <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                            <Lock className="h-5 w-5" />
-                        </div>
-                        <div className="space-y-1">
-                            <h3 className="font-semibold text-base">Your wardrobe stays on your device</h3>
-                            <p className="text-sm text-muted-foreground">
-                                Images and wardrobe metadata are stored locally in SQLite with no third-party tracking.
-                            </p>
-                        </div>
+                {/* Local-First Note */}
+                <section className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border bg-card px-6 py-5">
+                    <div className="flex items-center gap-3">
+                        <Lock className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
+                        <p className="text-sm text-muted-foreground">
+                            Photos and wardrobe data stay in your local SQLite database with no third-party tracking.
+                        </p>
                     </div>
-                    <Link href="/privacy" className="shrink-0">
-                        <Button variant="ghost" size="sm" className="gap-1">
-                            Privacy Policy
-                            <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
+                    <Link
+                        href="/privacy"
+                        className="text-sm font-medium text-foreground hover:text-primary transition-colors shrink-0"
+                    >
+                        Privacy policy
                     </Link>
                 </section>
             </div>

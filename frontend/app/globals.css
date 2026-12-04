@@ -4,52 +4,53 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%; /* #F8FAFC */
-    --foreground: 222 47% 11%; /* #0F172A */
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 217 91% 60%; /* #2563EB */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%; /* #EF4444 */
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 60%;
+    /* Warm linen / dressing-room ramp */
+    --background: 40 33% 95%; /* #f7f4ee */
+    --foreground: 33 17% 10%; /* #1f1b16 */
+    --card: 40 50% 98%; /* #fdfbf7 */
+    --card-foreground: 33 17% 10%;
+    --popover: 40 50% 98%;
+    --popover-foreground: 33 17% 10%;
+    --primary: 16 58% 42%; /* muted terracotta #a84b2d */
+    --primary-foreground: 40 50% 98%;
+    --secondary: 37 25% 91%; /* #efe9df */
+    --secondary-foreground: 33 17% 10%;
+    --muted: 37 25% 91%;
+    --muted-foreground: 34 12% 38%; /* #5e554a */
+    --accent: 37 25% 91%;
+    --accent-foreground: 33 17% 10%;
+    --destructive: 0 72% 48%; /* #dc2626 */
+    --destructive-foreground: 40 50% 98%;
+    --border: 33 17% 10% / 0.08;
+    --input: 33 17% 10% / 0.14;
+    --ring: 16 58% 42%;
     --radius: 0.5rem;
-    
-    /* Custom colors */
-    --amber-muted: 43 96% 56%; /* #FBBF24 */
-    --success: 142 71% 45%; /* #22C55E */
+
+    --amber-muted: 36 72% 48%;
+    --success: 142 71% 36%;
   }
 
   .dark {
-    --background: 224 71% 4%;   /* very dark navy */
-    --foreground: 210 40% 98%;
-    --card: 222 47% 9%;          /* slightly lighter than bg */
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 217 91% 60%;
+    /* Warm charcoal ramp */
+    --background: 36 10% 8%; /* #161513 */
+    --foreground: 38 33% 90%; /* #efe9de */
+    --card: 36 9% 11%; /* #1c1a18 */
+    --card-foreground: 38 33% 90%;
+    --popover: 36 9% 11%;
+    --popover-foreground: 38 33% 90%;
+    --primary: 18 65% 58%; /* warm terracotta for dark surfaces */
+    --primary-foreground: 36 10% 8%;
+    --secondary: 36 8% 14%; /* #262421 */
+    --secondary-foreground: 38 33% 90%;
+    --muted: 36 8% 14%;
+    --muted-foreground: 37 10% 60%; /* #aaa398 */
+    --accent: 36 8% 14%;
+    --accent-foreground: 38 33% 90%;
+    --destructive: 358 75% 59%; /* #e5484d */
+    --destructive-foreground: 38 33% 90%;
+    --border: 38 33% 90% / 0.08;
+    --input: 38 33% 90% / 0.14;
+    --ring: 18 65% 58%;
   }
 }
 
@@ -64,32 +65,26 @@
 }
 
 @layer utilities {
-  /* Loading skeleton with shimmer effect */
   .loading-skeleton {
-    @apply bg-gradient-to-r from-muted via-muted/50 to-muted bg-[length:2000px_100%] animate-shimmer;
+    @apply bg-muted;
   }
 
-  /* Enhanced focus visible for accessibility */
   .focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
-  /* Card hover effect */
   .card-hover {
-    @apply transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow-lg;
+    @apply transition-[border-color,box-shadow,background-color] duration-150 ease-smooth hover:border-foreground/20;
   }
 
-  /* Active thumb state */
   .thumb-active {
     @apply bg-primary text-primary-foreground;
   }
 
-  /* Active carousel slide */
   .carousel-slide-active {
     @apply border-primary;
   }
 
-  /* Upload error state */
   .upload-error {
     @apply bg-destructive/10 border-destructive/50 text-destructive;
   }
