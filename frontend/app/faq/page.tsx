@@ -7,12 +7,12 @@ const faqs = [
     {
         question: "What items do I need in my wardrobe to generate outfits?",
         answer:
-            "Every generated outfit requires at least a top, a bottom (or a dress), and a pair of shoes. If your wardrobe is missing any of those categories, upload a few more pieces so debonair can build complete outfits.",
+            "Every generated outfit requires at least a top, a bottom, and a pair of shoes. If your wardrobe is missing any of those categories, upload a few more pieces so debonair can build complete outfits.",
     },
     {
         question: "How does debonair categorize my clothing?",
         answer:
-            "When you upload a photo, our computer vision pipeline detects the garment, assigns it to a category (top, bottom, dress, outer, or shoes), and extracts its dominant color using K-means clustering.",
+            "When you upload a photo, our computer vision pipeline detects the garment, assigns it to a category (top, bottom, outer, or shoes), and extracts its dominant color using K-means clustering.",
     },
     {
         question: "How are outfit combinations scored?",

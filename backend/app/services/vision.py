@@ -112,7 +112,6 @@ class VisionService:
             'top':    ['shirt', 'blouse', 'sweater', 'hoodie', 'top', 't-shirt', 'tee'],
             'bottom': ['pants', 'jeans', 'trousers', 'shorts', 'skirt', 'legging'],
             'outer':  ['jacket', 'coat', 'blazer', 'cardigan', 'parka', 'vest'],
-            'dress':  ['dress', 'gown', 'jumpsuit', 'romper'],
             'shoes':  ['shoe', 'boot', 'sneaker', 'sandal', 'heel', 'loafer'],
         }
         for category, keywords in clothing_keywords.items():
@@ -153,7 +152,6 @@ class VisionService:
                        'capri', 'culottes', 'palazzo', 'tracksuit', 'sweatpant'],
             'outer':  ['jacket', 'coat', 'blazer', 'cardigan', 'parka', 'trench',
                        'anorak', 'windbreaker', 'overcoat', 'outer'],
-            'dress':  ['dress', 'gown', 'jumpsuit', 'romper', 'maxi', 'midi', 'mini'],
             'shoes':  ['shoes', 'boot', 'sneaker', 'sandal', 'heel', 'loafer',
                        'trainer', 'pump', 'flat', 'mule', 'slipper', 'oxford'],
         }

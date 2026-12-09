@@ -13,7 +13,7 @@ const workflow = [
     {
         index: "01",
         title: "Upload your pieces",
-        description: "Drop photos of tops, bottoms, dresses, outerwear, and shoes from your device.",
+        description: "Drop photos of tops, bottoms, outerwear, and shoes from your device.",
     },
     {
         index: "02",

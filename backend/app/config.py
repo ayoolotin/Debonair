@@ -56,7 +56,6 @@ CATEGORY_MAPPING = {
     "trousers": "bottom",
     "shorts": "bottom",
     "skirt": "bottom",
-    "dress": "dress",
     "coat": "outer",
     "jacket": "outer",
     "blazer": "outer",

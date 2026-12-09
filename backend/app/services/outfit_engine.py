@@ -72,12 +72,11 @@ class OutfitEngine:
         """
         Generate outfit combinations.
 
-        Strict mode: every outfit requires shoes and either top + bottom or a dress
+        Strict mode: every outfit requires top + bottom + shoes
         (+ optional outer).
         """
         tops    = [i for i in available_items if i.category == 'top']
         bottoms = [i for i in available_items if i.category == 'bottom']
-        dresses = [i for i in available_items if i.category == 'dress']
         outers  = [i for i in available_items if i.category == 'outer']
         shoes   = [i for i in available_items if i.category == 'shoes']
 
@@ -99,22 +98,11 @@ class OutfitEngine:
                     for outer in outers:
                         combinations_list.append(combo + [outer])
 
-        elif query_item.category == 'dress':
-            # Dresses are paired with shoes and optional outers
-            for shoe in shoes[:3]:
-                combo = [query_item, shoe]
-                combinations_list.append(combo)
-                for outer in outers:
-                    combinations_list.append(combo + [outer])
-
         elif query_item.category == 'outer':
             for top in tops:
                 for bottom in bottoms:
                     for shoe in shoes[:2]:
                         combinations_list.append([top, bottom, query_item, shoe])
-            for dress in dresses:
-                for shoe in shoes[:2]:
-                    combinations_list.append([dress, query_item, shoe])
 
         elif query_item.category == 'shoes':
             for top in tops:
@@ -123,15 +111,10 @@ class OutfitEngine:
                     combinations_list.append(combo)
                     for outer in outers[:2]:
                         combinations_list.append(combo + [outer])
-            for dress in dresses:
-                combo = [dress, query_item]
-                combinations_list.append(combo)
-                for outer in outers[:2]:
-                    combinations_list.append(combo + [outer])
 
         if not combinations_list:
             logger.warning(
-                f"Could not generate complete outfits (top + bottom/dress + shoes) "
+                f"Could not generate complete outfits (top + bottom + shoes) "
                 f"for category '{query_item.category}'."
             )
 
@@ -168,11 +151,10 @@ class OutfitEngine:
 
         has_top = 'top' in categories
         has_bottom = 'bottom' in categories
-        has_dress = 'dress' in categories
         has_shoes = 'shoes' in categories
 
-        # Hard rule: every outfit requires shoes and either top + bottom or a dress
-        if not has_shoes or not ((has_top and has_bottom) or has_dress):
+        # Hard rule: every outfit requires top, bottom, and shoes
+        if not (has_top and has_bottom and has_shoes):
             return 0.0, ["incomplete_outfit"]
         
         if outer_count >= 1:
@@ -264,7 +246,6 @@ class OutfitEngine:
         "bottom": "bottom",
         "outer":  "jacket",
         "shoes":  "shoes",
-        "dress":  "dress",
     }
 
     def _hex_to_rgb(self, hex_colour: str) -> tuple:
@@ -426,7 +407,6 @@ class OutfitEngine:
 
         primary_item = (
             categories.get("outer")
-            or categories.get("dress")
             or categories.get("top")
             or categories.get("bottom")
             or outfit_items[0]

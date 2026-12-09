@@ -15,7 +15,7 @@ import {
 } from "@/lib/api"
 import Link from "next/link"
 
-type CategoryFilter = "all" | "top" | "bottom" | "shoes" | "outerwear" | "other"
+type CategoryFilter = "all" | "top" | "bottom" | "shoes" | "outerwear"
 
 const CATEGORY_SECTIONS: { id: CategoryFilter; label: string }[] = [
     { id: "all", label: "All" },
@@ -23,7 +23,6 @@ const CATEGORY_SECTIONS: { id: CategoryFilter; label: string }[] = [
     { id: "bottom", label: "Bottom" },
     { id: "shoes", label: "Shoes" },
     { id: "outerwear", label: "Outerwear" },
-    { id: "other", label: "Other" },
 ]
 
 function matchesSection(category: string, section: CategoryFilter): boolean {
@@ -31,9 +30,6 @@ function matchesSection(category: string, section: CategoryFilter): boolean {
     const normalized = category.trim().toLowerCase()
     if (section === "outerwear") {
         return normalized === "outer" || normalized === "outerwear"
-    }
-    if (section === "other") {
-        return !["top", "bottom", "shoes", "outer", "outerwear"].includes(normalized)
     }
     return normalized === section
 }

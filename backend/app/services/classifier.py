@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 class ClassifierService:
     """Service for zero-shot image classification of clothing using CLIP.
 
-    Returns both a broad category (top/bottom/outer/shoes/dress) and a
+    Returns both a broad category (top/bottom/outer/shoes) and a
     specific sub-category (t-shirt, jeans, trainers, etc.), and can also
     generate a descriptive item name (e.g. "Black Zip-Up Hoodie").
     """
@@ -64,16 +64,6 @@ class ClassifierService:
             "a raincoat":                ("outer", "raincoat"),
             "a windbreaker":             ("outer", "windbreaker"),
             "a fleece jacket":           ("outer", "fleece jacket"),
-            # dresses
-            "a casual dress":            ("dress", "casual dress"),
-            "a maxi dress":              ("dress", "maxi dress"),
-            "a midi dress":              ("dress", "midi dress"),
-            "a mini dress":              ("dress", "mini dress"),
-            "a shirt dress":             ("dress", "shirt dress"),
-            "a wrap dress":              ("dress", "wrap dress"),
-            "an evening gown":           ("dress", "evening gown"),
-            "a slip dress":              ("dress", "slip dress"),
-            "a sundress":                ("dress", "sundress"),
             # shoes
             "a pair of trainers":        ("shoes", "trainers"),
             "a pair of sneakers":        ("shoes", "sneakers"),

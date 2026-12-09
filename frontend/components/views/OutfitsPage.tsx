@@ -236,7 +236,7 @@ export function OutfitsPage() {
                                 Couldn&apos;t generate outfits
                             </h2>
                             <p className="text-sm text-muted-foreground mb-6 max-w-md">
-                                Make sure your wardrobe has at least a top, a bottom (or dress), and shoes.
+                                Make sure your wardrobe has at least a top, a bottom, and shoes.
                             </p>
                             <Link href="/wardrobe">
                                 <Button>Back to wardrobe</Button>

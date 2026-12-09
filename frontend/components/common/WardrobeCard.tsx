@@ -8,14 +8,13 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-const CATEGORIES = ["top", "bottom", "outer", "dress", "shoes"] as const
+const CATEGORIES = ["top", "bottom", "outer", "shoes"] as const
 type Category = typeof CATEGORIES[number]
 
 const CATEGORY_LABELS: Record<Category, string> = {
     top: "Top",
     bottom: "Bottom",
     outer: "Outerwear",
-    dress: "Dress",
     shoes: "Shoes",
 }
 
