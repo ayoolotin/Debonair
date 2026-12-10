@@ -13,7 +13,8 @@ Debonair helps you catalog the clothes you already own and build complete, color
 - **Dominant Color Extraction**: K-means clustering extracts up to three dominant hex colors per item (`primary`, `secondary`, `tertiary`).
 - **Wardrobe Filtering & Editing**: Responsive grid with category filter buttons (**All**, **Top**, **Bottom**, **Shoes**, **Outerwear**), inline renaming, category/color editing, favorites, underused flags, and deletion.
 - **Quality-Gated Outfit Generation**: Builds complete outfits requiring at least a `top`, `bottom`, and `shoes` (+ optional `outer`), scoring RGB color harmony and returning 3–5 outfits—filtering out low-scoring combinations and applying stricter score thresholds for 4th and 5th suggestions.
-- **Saved Outfits & Lookbook**: Browse generated looks in an interactive carousel, save favorites, and manage saved outfits.
+- **Manual Outfit Builder**: Assemble and save custom outfits directly from your uploaded wardrobe in the **Build Manually** tab (`/outfits?tab=build`), selecting a `top`, `bottom`, `shoes`, and optional `outer` (`POST /outfits/manual`).
+- **Saved Outfits & Lookbook**: Browse generated and manual looks in an interactive carousel, save favorites, and manage saved outfits.
 - **Privacy-First Local Storage**: Images are stored locally in `backend/uploads/` and metadata in a local SQLite database (`backend/debonair.db`).
 - **Theme Support**: Light and dark warm-neutral themes configurable in Settings.
 
@@ -54,7 +55,7 @@ debonair/
 │   ├── app/
 │   │   ├── page.tsx                # Home landing page
 │   │   ├── wardrobe/page.tsx       # Wardrobe grid & category filters
-│   │   ├── outfits/page.tsx        # Saved outfits & outfit generator
+│   │   ├── outfits/page.tsx        # Saved outfits, generator & manual builder
 │   │   ├── upload/page.tsx         # Drag-and-drop clothing upload
 │   │   ├── faq/page.tsx            # Frequently asked questions
 │   │   ├── about/page.tsx          # About Debonair
@@ -66,7 +67,7 @@ debonair/
 │   ├── components/
 │   │   ├── layout/AppLayout.tsx    # Top navigation, mobile menu & footer
 │   │   ├── views/                  # WardrobePage, OutfitsPage, UploadPage
-│   │   ├── common/                 # WardrobeCard, OutfitCarousel, UploadDropzone, etc.
+│   │   ├── common/                 # WardrobeCard, OutfitCarousel, ManualOutfitBuilder, etc.
 │   │   └── ui/                     # Base UI primitives (shadcn/ui)
 │   ├── lib/api.ts                  # Typed backend API client
 │   └── package.json
@@ -76,7 +77,7 @@ debonair/
 │   │   ├── routes/
 │   │   │   ├── upload.py           # POST /upload
 │   │   │   ├── wardrobe.py         # GET/PATCH/DELETE /wardrobe
-│   │   │   ├── outfits.py          # GET/POST/DELETE /outfits
+│   │   │   ├── outfits.py          # GET/POST/DELETE /outfits & POST /outfits/manual
 │   │   │   └── feedback.py         # POST /feedback
 │   │   ├── services/
 │   │   │   ├── vision.py           # YOLOv8 detection & crop fallback

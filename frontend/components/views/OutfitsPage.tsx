@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { ArrowLeft, Loader2, Trash2, Maximize2, Layers, Shirt, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { OutfitCarousel, type OutfitSlidePropsWithId } from "@/components/common/OutfitCarousel"
+import { ManualOutfitBuilder } from "@/components/common/ManualOutfitBuilder"
 import { OutfitSlideProps } from "@/components/common/OutfitSlide"
 import { generateOutfits, getWardrobeItem, getImageUrl, getSavedOutfits, deleteOutfit, type Outfit, type WardrobeItem } from "@/lib/api"
 import { markOutfitGenerated } from "@/components/common/OnboardingWidget"
@@ -16,7 +17,10 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
 export function OutfitsPage() {
     const searchParams = useSearchParams()
     const itemId = searchParams.get('item')
-    const [activeTab, setActiveTab] = useState(itemId ? "generate" : "saved")
+    const tabParam = searchParams.get('tab')
+    const [activeTab, setActiveTab] = useState(
+        itemId ? "generate" : tabParam === "build" ? "build" : "saved"
+    )
 
     const [isLoading, setIsLoading] = useState(true)
     const [hasError, setHasError] = useState(false)
@@ -115,9 +119,10 @@ export function OutfitsPage() {
             </div>
 
             <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); if (tab === "saved") loadSavedOutfits() }} className="w-full">
-                <TabsList className="mb-8 w-full max-w-md grid grid-cols-2">
+                <TabsList className="mb-8 w-full max-w-lg grid grid-cols-3">
                     <TabsTrigger value="saved">Saved Outfits</TabsTrigger>
                     <TabsTrigger value="generate">Generate New</TabsTrigger>
+                    <TabsTrigger value="build">Build Manually</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="saved" className="space-y-4">
@@ -278,6 +283,16 @@ export function OutfitsPage() {
                             <OutfitCarousel outfits={generatedOutfits} onOutfitSaved={loadSavedOutfits} />
                         </>
                     )}
+                </TabsContent>
+
+                <TabsContent value="build" className="space-y-4">
+                    <ManualOutfitBuilder
+                        onOutfitSaved={loadSavedOutfits}
+                        onViewSaved={() => {
+                            loadSavedOutfits()
+                            setActiveTab("saved")
+                        }}
+                    />
                 </TabsContent>
             </Tabs>
         </div>

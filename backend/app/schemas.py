@@ -74,6 +74,11 @@ class GenerateOutfitRequest(BaseModel):
     query_item_id: str
 
 
+class CreateManualOutfitRequest(BaseModel):
+    """Schema for creating a manual outfit."""
+    item_ids: List[str] = Field(..., min_length=3, max_length=4)
+
+
 class OutfitItemResponse(BaseModel):
     """Simplified item schema for outfit responses."""
     id: str

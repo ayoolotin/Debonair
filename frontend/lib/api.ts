@@ -179,6 +179,26 @@ export async function saveOutfit(outfitId: string): Promise<void> {
 }
 
 /**
+ * Create and save a manual outfit from selected wardrobe item IDs
+ */
+export async function createManualOutfit(itemIds: string[]): Promise<Outfit> {
+    const response = await fetch(`${API_BASE_URL}/outfits/manual`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ item_ids: itemIds }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({ detail: 'Failed to create outfit' }));
+        throw new Error(error.detail || 'Failed to create outfit');
+    }
+
+    return response.json();
+}
+
+/**
  * Delete an outfit
  */
 export async function deleteOutfit(outfitId: string): Promise<void> {

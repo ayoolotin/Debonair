@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas import (
     GenerateOutfitRequest,
+    CreateManualOutfitRequest,
     GenerateOutfitResponse,
     OutfitResponse,
     OutfitItemResponse,
@@ -62,6 +63,56 @@ def get_saved_outfits(db: Session = Depends(get_db)):
         )
         
     return GetOutfitsResponse(outfits=outfit_responses)
+
+
+@router.post("/manual", response_model=OutfitResponse)
+def create_manual_outfit(
+    request: CreateManualOutfitRequest,
+    db: Session = Depends(get_db)
+):
+    """Create and save a manually assembled outfit from wardrobe items."""
+    unique_ids = list(dict.fromkeys(request.item_ids))
+    items = []
+    for item_id in unique_ids:
+        item = crud.get_wardrobe_item(db, item_id)
+        if not item:
+            raise HTTPException(status_code=404, detail=f"Wardrobe item not found: {item_id}")
+        items.append(item)
+
+    score, rule_tags = outfit_engine._score_outfit(items)
+    if score <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="A complete outfit requires one top, one bottom, and one pair of shoes (plus optional outerwear), with no duplicate categories."
+        )
+
+    tags = ["manual"] + [tag for tag in rule_tags if tag != "manual"]
+    outfit = crud.create_outfit(
+        db,
+        item_ids=unique_ids,
+        rule_tags=json.dumps(tags),
+        is_saved=True
+    )
+
+    description = outfit_engine.generate_outfit_description(items, tags)
+    title = outfit_engine.generate_outfit_title(items, tags)
+
+    return OutfitResponse(
+        id=outfit.id,
+        items=[
+            OutfitItemResponse(
+                id=item.id,
+                name=item.name,
+                category=item.category,
+                color_hex=item.color_hex,
+                image_path=f"/uploads/{item.image_path}"
+            )
+            for item in items
+        ],
+        rule_tags=tags,
+        title=title,
+        description=description
+    )
 
 
 @router.post("/{outfit_id}/save")
