@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, Settings, X } from "lucide-react"
+import { Menu, Plus, Settings, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { OnboardingWidget } from "@/components/common/OnboardingWidget"
 import { cn } from "@/lib/utils"
@@ -63,6 +63,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="flex items-center gap-2">
+                        <Link href="/upload">
+                            <Button
+                                size="sm"
+                                className="gap-1.5 bg-[rgb(217,120,78)] text-black hover:bg-[rgb(217,120,78)]/90"
+                            >
+                                <Plus className="h-4 w-4" strokeWidth={1.5} />
+                                <span className="hidden sm:inline">Add item</span>
+                                <span className="sr-only sm:hidden">Add item</span>
+                            </Button>
+                        </Link>
                         <Link href="/settings">
                             <Button variant="ghost" size="icon" className="rounded-lg">
                                 <Settings className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
