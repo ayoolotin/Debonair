@@ -18,6 +18,8 @@ class OutfitEngine:
         self.color_threshold = settings.color_harmony_threshold
         self.min_outfits = settings.min_outfits
         self.max_outfits = settings.max_outfits
+        self.min_quality_score = 110.0
+        self.high_score_threshold = 152.5
     
     def generate_outfits(
         self,
@@ -48,7 +50,7 @@ class OutfitEngine:
         
         for combo in combinations_list:
             score, rule_tags = self._score_outfit(combo)
-            if score > 0:  # Only include valid outfits
+            if score >= self.min_quality_score:  # Drop low-scoring outfits
                 # Deduplicate by sorting item IDs
                 outfit_signature = tuple(sorted(item.id for item in combo))
                 if outfit_signature not in seen_outfits:
@@ -58,8 +60,11 @@ class OutfitEngine:
         # Sort by score (descending)
         scored_outfits.sort(key=lambda x: x[2], reverse=True)
         
-        # Return top outfits
-        result = scored_outfits[:self.max_outfits]
+        # Keep up to min_outfits (3), and only extend to 4-5 when score is high
+        result = []
+        for idx, outfit in enumerate(scored_outfits[:self.max_outfits]):
+            if idx < self.min_outfits or outfit[2] >= self.high_score_threshold:
+                result.append(outfit)
         
         logger.info(f"Generated {len(result)} outfits")
         return result
