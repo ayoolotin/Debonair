@@ -32,35 +32,36 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-screen flex flex-col">
             <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-                <div className="container flex h-16 items-center justify-between px-6 lg:px-8">
-                    <div className="flex items-center gap-8">
-                        <Link href="/" className="flex items-center gap-2">
-                            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-                            <span className="text-lg font-medium tracking-tight text-foreground">
-                                debonair
-                            </span>
-                        </Link>
+                <div className="container relative flex h-16 items-center justify-between px-6 lg:px-8">
+                    <Link href="/" className="flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+                        <span className="text-lg font-medium tracking-tight text-foreground">
+                            debonair
+                        </span>
+                    </Link>
 
-                        <nav className="hidden md:flex items-center gap-1" aria-label="Primary navigation">
-                            {navLinks.map((link) => {
-                                const isActive = pathname === link.href
-                                return (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        className={cn(
-                                            "text-sm font-normal transition-colors duration-150 ease-smooth rounded-lg px-3 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                                            isActive
-                                                ? "text-foreground bg-secondary font-medium"
-                                                : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                                        )}
-                                    >
-                                        {link.label}
-                                    </Link>
-                                )
-                            })}
-                        </nav>
-                    </div>
+                    <nav
+                        className="hidden md:flex md:absolute md:left-1/2 md:-translate-x-1/2 items-center gap-1"
+                        aria-label="Primary navigation"
+                    >
+                        {navLinks.map((link) => {
+                            const isActive = pathname === link.href
+                            return (
+                                <Link
+                                    key={link.href}
+                                    href={link.href}
+                                    className={cn(
+                                        "text-sm font-normal transition-colors duration-150 ease-smooth rounded-lg px-3 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                                        isActive
+                                            ? "text-foreground bg-secondary font-medium"
+                                            : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                                    )}
+                                >
+                                    {link.label}
+                                </Link>
+                            )
+                        })}
+                    </nav>
 
                     <div className="flex items-center gap-2">
                         <Link href="/upload">
