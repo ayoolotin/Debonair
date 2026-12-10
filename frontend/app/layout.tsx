@@ -18,6 +18,9 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
     title: "debonair — Wardrobe & Outfit Planner",
     description: "Organize your wardrobe locally and build complete, color-matched outfits.",
+    icons: {
+        icon: "/icon.svg",
+    },
 }
 
 export default function RootLayout({

@@ -19,7 +19,7 @@ class OutfitEngine:
         self.min_outfits = settings.min_outfits
         self.max_outfits = settings.max_outfits
         self.min_quality_score = 110.0
-        self.fourth_outfit_threshold = 148.0
+        self.fourth_outfit_threshold = 140.0
         self.fifth_outfit_threshold = 152.5
     
     def generate_outfits(

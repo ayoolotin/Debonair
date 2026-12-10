@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { Plus, AlertCircle, Shirt } from "lucide-react"
+import { AlertCircle, Shirt } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { WardrobeGrid } from "@/components/common/WardrobeGrid"
 import { WardrobeCardProps } from "@/components/common/WardrobeCard"
@@ -13,7 +13,6 @@ import {
     getImageUrl,
     type WardrobeItem,
 } from "@/lib/api"
-import Link from "next/link"
 
 type CategoryFilter = "all" | "top" | "bottom" | "shoes" | "outerwear"
 
@@ -227,12 +226,6 @@ export function WardrobePage() {
                         Start building your digital wardrobe by uploading photos of
                         your clothing items.
                     </p>
-                    <Link href="/upload">
-                        <Button className="gap-2">
-                            <Plus className="h-4 w-4" />
-                            Add your first item
-                        </Button>
-                    </Link>
                 </div>
             </div>
         )
@@ -250,12 +243,6 @@ export function WardrobePage() {
                             : `${filteredItems.length} of ${items.length} ${items.length === 1 ? "item" : "items"}`}
                     </p>
                 </div>
-                <Link href="/upload">
-                    <Button className="gap-2">
-                        <Plus className="h-4 w-4" />
-                        Add items
-                    </Button>
-                </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-8" role="group" aria-label="Filter wardrobe by category">
@@ -299,14 +286,9 @@ export function WardrobePage() {
                     <p className="text-sm text-muted-foreground mb-4">
                         Try another section or upload new clothing items.
                     </p>
-                    <div className="flex gap-3">
-                        <Button variant="outline" size="sm" onClick={() => setSelectedSection("all")}>
-                            Show all items
-                        </Button>
-                        <Link href="/upload">
-                            <Button size="sm">Add items</Button>
-                        </Link>
-                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setSelectedSection("all")}>
+                        Show all items
+                    </Button>
                 </div>
             ) : (
                 <WardrobeGrid items={filteredItems} isLoading={isLoading} />
