@@ -19,7 +19,8 @@ class OutfitEngine:
         self.min_outfits = settings.min_outfits
         self.max_outfits = settings.max_outfits
         self.min_quality_score = 110.0
-        self.high_score_threshold = 152.5
+        self.fourth_outfit_threshold = 148.0
+        self.fifth_outfit_threshold = 152.5
     
     def generate_outfits(
         self,
@@ -60,10 +61,15 @@ class OutfitEngine:
         # Sort by score (descending)
         scored_outfits.sort(key=lambda x: x[2], reverse=True)
         
-        # Keep up to min_outfits (3), and only extend to 4-5 when score is high
+        # Keep up to min_outfits (3), and apply progressively stricter bars for 4th and 5th
         result = []
         for idx, outfit in enumerate(scored_outfits[:self.max_outfits]):
-            if idx < self.min_outfits or outfit[2] >= self.high_score_threshold:
+            score = outfit[2]
+            if idx < self.min_outfits:
+                result.append(outfit)
+            elif idx == 3 and score >= self.fourth_outfit_threshold:
+                result.append(outfit)
+            elif idx >= 4 and len(result) == 4 and score >= self.fifth_outfit_threshold:
                 result.append(outfit)
         
         logger.info(f"Generated {len(result)} outfits")

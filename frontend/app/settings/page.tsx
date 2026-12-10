@@ -103,7 +103,7 @@ export default function Settings() {
                         </div>
                         <div className="flex justify-between">
                             <span>Version</span>
-                            <span className="font-medium text-foreground">1.0.0</span>
+                            <span className="font-medium text-foreground">1.2.7</span>
                         </div>
                         <div className="flex justify-between">
                             <span>Purpose</span>

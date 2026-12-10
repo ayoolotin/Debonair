@@ -2,133 +2,120 @@
 
 **AI-Powered Wardrobe Manager with Smart Outfit Generation**
 
-Debonair is an intelligent wardrobe management application that transforms how users organize and discover outfits. Using advanced computer vision and sophisticated styling algorithms, Debonair automatically detects, categorizes, and intelligently pairs clothing items—helping users maximize their wardrobe and reduce daily decision fatigue.
+Debonair helps you catalog the clothes you already own and build complete, color-matched outfits. Using local computer vision, zero-shot classification, and a rule-based outfit engine, Debonair organizes your wardrobe on your own device and pairs garments by category and color harmony.
 
 ---
 
-## ✨ Features
+## Features
 
-- **📸 AI-Powered Image Recognition**: Automatically detects and categorizes clothing items using YOLOv8 computer vision
-- **🎨 Smart Color Extraction**: Intelligently extracts dominant colors using K-means clustering for accurate wardrobe organization
-- **✨ Outfit Generation**: Generates personalized outfit suggestions based on color harmony and style compatibility
-- **🎯 Drag-and-Drop Upload**: Intuitive upload interface with real-time processing feedback
-- **🔒 Privacy-First Design**: All data stored locally with SQLite—your wardrobe stays on your device
-- **🎨 Modern UI**: Minimalist, utility-focused interface with sophisticated micro-interactions and smooth animations
-- **📱 Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
-- **♿ Accessible**: Full keyboard navigation, ARIA labels, and semantic HTML for inclusive experience
-- **⚡ Fast & Efficient**: Async processing backend for snappy performance
+- **Garment Upload & Cropping**: Drag-and-drop single or batch photo uploads (`.jpg`, `.jpeg`, `.png`, `.webp`) with YOLOv8 bounding-box detection and center-crop fallback.
+- **Automatic Categorization**: Zero-shot CLIP classification (`transformers`) assigns garments into `top`, `bottom`, `outer`, or `shoes` along with a specific sub-category and descriptive name.
+- **Dominant Color Extraction**: K-means clustering extracts up to three dominant hex colors per item (`primary`, `secondary`, `tertiary`).
+- **Wardrobe Filtering & Editing**: Responsive grid with category filter buttons (**All**, **Top**, **Bottom**, **Shoes**, **Outerwear**), inline renaming, category/color editing, favorites, underused flags, and deletion.
+- **Quality-Gated Outfit Generation**: Builds complete outfits requiring at least a `top`, `bottom`, and `shoes` (+ optional `outer`), scoring RGB color harmony and returning 3–5 outfits—filtering out low-scoring combinations and applying stricter score thresholds for 4th and 5th suggestions.
+- **Saved Outfits & Lookbook**: Browse generated looks in an interactive carousel, save favorites, and manage saved outfits.
+- **Privacy-First Local Storage**: Images are stored locally in `backend/uploads/` and metadata in a local SQLite database (`backend/debonair.db`).
+- **Theme Support**: Light and dark warm-neutral themes configurable in Settings.
 
 ---
 
-## 📁 Project Structure
+## Quick Start
 
-### Full Repository Layout
+### 1. Backend (FastAPI)
+
+```powershell
+cd backend
+.\venv\Scripts\activate
+python run.py
+```
+
+The API runs on `http://localhost:8000` (interactive docs at `http://localhost:8000/docs`).
+
+*(First-time setup: `python -m venv venv`, activate it, `pip install -r requirements.txt`, and `copy .env.example .env`.)*
+
+### 2. Frontend (Next.js)
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+*(First-time setup: run `npm install` before `npm run dev`.)*
+
+---
+
+## Project Structure
 
 ```
 debonair/
-├── frontend/                   # Next.js frontend application
-│   ├── app/                    # Next.js App Router pages
-│   │   ├── wardrobe/          # Wardrobe management page
-│   │   ├── outfits/           # Outfit suggestions page
-│   │   ├── upload/            # Image upload page
-│   │   ├── about/             # About page
-│   │   ├── settings/          # Settings page
-│   │   ├── layout.tsx         # Root layout with navigation
-│   │   └── page.tsx           # Home page
-│   ├── components/            # React components
-│   │   ├── layout/            # Layout components (AppLayout)
-│   │   ├── views/             # Page-level components
-│   │   ├── common/            # Shared feature components
-│   │   └── ui/                # Base UI components
-│   ├── lib/                   # Utility functions and helpers
-│   ├── public/                # Static assets
-│   ├── package.json           # Dependencies
-│   └── README.md              # Frontend documentation
-│
-├── backend/                    # FastAPI backend application
+├── frontend/                       # Next.js 14 (App Router) application
 │   ├── app/
-│   │   ├── routes/            # API endpoint handlers
-│   │   │   ├── upload.py      # Image upload endpoint
-│   │   │   ├── wardrobe.py    # Wardrobe CRUD operations
-│   │   │   ├── outfits.py     # Outfit generation endpoint
-│   │   │   └── feedback.py    # User feedback endpoint
-│   │   ├── services/          # Business logic layer
-│   │   │   ├── vision.py      # YOLOv8 clothing detection
-│   │   │   ├── image_processor.py  # Image processing pipeline
-│   │   │   └── outfit_engine.py    # Outfit generation algorithm
-│   │   ├── models.py          # SQLAlchemy ORM models
-│   │   ├── schemas.py         # Pydantic request/response schemas
-│   │   ├── crud.py            # Database operations
-│   │   ├── database.py        # Database connection & setup
-│   │   ├── config.py          # Configuration management
-│   │   ├── utils.py           # Utility functions
-│   │   └── main.py            # FastAPI app initialisation
-│   ├── uploads/               # Uploaded clothing images
-│   ├── requirements.txt       # Python dependencies
-│   ├── run.py                 # Development server launcher
-│   ├── .env.example           # Environment variables template
-│   └── README.md              # Backend documentation
+│   │   ├── page.tsx                # Home landing page
+│   │   ├── wardrobe/page.tsx       # Wardrobe grid & category filters
+│   │   ├── outfits/page.tsx        # Saved outfits & outfit generator
+│   │   ├── upload/page.tsx         # Drag-and-drop clothing upload
+│   │   ├── faq/page.tsx            # Frequently asked questions
+│   │   ├── about/page.tsx          # About Debonair
+│   │   ├── settings/page.tsx       # Theme & appearance settings
+│   │   ├── privacy/page.tsx        # Privacy policy
+│   │   ├── terms/page.tsx          # Terms of service
+│   │   ├── layout.tsx              # Root layout (DM Sans & Newsreader)
+│   │   └── globals.css             # Warm-neutral theme tokens
+│   ├── components/
+│   │   ├── layout/AppLayout.tsx    # Top navigation, mobile menu & footer
+│   │   ├── views/                  # WardrobePage, OutfitsPage, UploadPage
+│   │   ├── common/                 # WardrobeCard, OutfitCarousel, UploadDropzone, etc.
+│   │   └── ui/                     # Base UI primitives (shadcn/ui)
+│   ├── lib/api.ts                  # Typed backend API client
+│   └── package.json
 │
-├── .gitignore
-├── .env.example
-└── README.md                  # This file
+├── backend/                        # FastAPI backend application
+│   ├── app/
+│   │   ├── routes/
+│   │   │   ├── upload.py           # POST /upload
+│   │   │   ├── wardrobe.py         # GET/PATCH/DELETE /wardrobe
+│   │   │   ├── outfits.py          # GET/POST/DELETE /outfits
+│   │   │   └── feedback.py         # POST /feedback
+│   │   ├── services/
+│   │   │   ├── vision.py           # YOLOv8 detection & crop fallback
+│   │   │   ├── classifier.py       # CLIP zero-shot garment classification
+│   │   │   ├── image_processor.py  # Cropping, thumbnails & K-means colors
+│   │   │   └── outfit_engine.py    # Rule-based outfit scoring & descriptions
+│   │   ├── models.py               # SQLAlchemy ORM models
+│   │   ├── schemas.py              # Pydantic request/response schemas
+│   │   ├── crud.py                 # Database operations
+│   │   ├── database.py             # SQLite setup & lightweight migrations
+│   │   ├── config.py               # Settings & category mappings
+│   │   ├── utils.py                # Color distance & naming helpers
+│   │   └── main.py                 # FastAPI app initialization
+│   ├── uploads/                    # Local image storage
+│   ├── requirements.txt            # Python dependencies
+│   └── run.py                      # Development server launcher
+│
+└── README.md
 ```
 
-### Key Directories at a Glance
+---
 
-| Directory | Purpose |
-|-----------|---------|
-| `frontend/app` | All pages and routes |
-| `frontend/components` | Reusable UI components |
-| `backend/app/routes` | API endpoints |
-| `backend/app/services` | Core business logic (vision, image processing, outfit generation) |
-| `backend/uploads` | Temporary storage for uploaded images |
+## Tech Stack
+
+- **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui, Lucide Icons
+- **Backend**: FastAPI, Uvicorn, SQLAlchemy, SQLite, Pydantic
+- **Vision & ML**: Ultralytics YOLOv8 (`yolov8n.pt`), HuggingFace `transformers` (CLIP zero-shot classification), OpenCV, Pillow, scikit-learn (K-means)
 
 ---
 
-## 🛠️ Tech Stack
+## Author
 
-### Frontend
-- **Framework**: [Next.js 14](https://nextjs.org/) (React with App Router)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-
-### Backend
-- **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (async Python)
-- **Database**: [SQLite](https://www.sqlite.org/)
-- **Computer Vision**: [YOLOv8](https://github.com/ultralytics/ultralytics) (object detection)
-- **Image Processing**: [OpenCV](https://opencv.org/), [Pillow](https://python-pillow.org/), [scikit-learn](https://scikit-learn.org/)
-- **API**: RESTful with auto-generated interactive documentation
-- **Python**: 3.11+
-
-### DevOps & Tools
-- **Version Control**: Git & GitHub
-- **Package Management**: npm (frontend), pip (backend)
-
----
-
-## 🤝 Author
-
-**Ayo Olotin** - Full-Stack Developer & Designer
+**Ayo Olotin** — Full-Stack Developer & Designer
 
 [![GitHub](https://img.shields.io/badge/GitHub-%40ayoolotin-black?style=for-the-badge&logo=github)](https://github.com/ayoolotin)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Ayo%20Olotin-blue?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ayoolotin)
 
-Feel free to reach out to discuss ideas, ask questions, or collaborate!
-
 ---
 
-## 📝 License
+## License
 
-This project is **private**. All rights reserved. © 2026 Ayo Olotin
-
----
-
-## 🙏 Acknowledgments
-
-- [YOLOv8](https://github.com/ultralytics/ultralytics) - State-of-the-art object detection for clothing recognition
-- [FastAPI](https://fastapi.tiangolo.com/) - Modern Python web framework with excellent documentation
-- [Next.js](https://nextjs.org/) - React framework for production-ready applications
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-
----
+This project is **public**. All rights reserved. © 2026 Ayo Olotin
